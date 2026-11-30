@@ -1,0 +1,5412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAXI.WIN</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: #120608;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  #splashScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #9e0000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  #splashScreen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #splashScreen img {
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .auth-container {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 36px;
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.85);
+    overflow-x: hidden;
+  }
+  .auth-container.hidden-auth { display: none; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .top-header {
+    background: linear-gradient(90deg, #ff817d 0%, #ffa08b 50%, #ffba9c 100%);
+    padding: 12px 18px 20px;
+    color: #fff;
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .back-btn {
+    background: transparent;
+    border: none;
+    color: #ff9c8a;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1;
+    padding: 4px 8px 4px 0;
+    cursor: pointer;
+  }
+
+  .top-header .back-btn { color: #fff; }
+
+  .center-logo {
+    height: 64px;
+    width: auto;
+    max-width: 200px;
+    object-fit: contain;
+    display: block;
+    -webkit-mask-image: radial-gradient(ellipse 78% 75% at 50% 50%, #000 62%, transparent 99%);
+    mask-image: radial-gradient(ellipse 78% 75% at 50% 50%, #000 62%, transparent 99%);
+  }
+
+  .lang-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #2b1818;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .flag-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .header-text { text-align: left; }
+  .header-text h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #ffffff; }
+  .header-text p { margin: 0; font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.94); }
+
+  .tab-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 2px solid #f5a982;
+    margin: 0 18px;
+    padding: 14px 0 10px;
+    color: #f5a982;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .dual-tabs {
+    display: flex;
+    margin: 0 18px;
+    border-bottom: 1px solid #3d181e;
+  }
+
+  .dual-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #b88c92;
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .dual-tab.active {
+    color: #ff4d5e;
+    border-bottom-color: #ff4d5e;
+  }
+
+  .form-body { padding: 20px 18px; }
+  .field { margin-bottom: 18px; }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+    color: #f7e6e8;
+  }
+  .input-row { display: flex; gap: 10px; }
+
+  .prefix,
+  .input-box {
+    background: #3f181d;
+    border: 1px solid #572129;
+    color: #fff;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 14px;
+    outline: none;
+  }
+  .prefix {
+    width: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    color: #e6cfd2;
+    flex-shrink: 0;
+  }
+
+  .input-box { width: 100%; }
+  .input-box:focus { border-color: #ff8a7a; }
+
+  .password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .password-wrap .input-box { padding-right: 44px; }
+
+  .eye-btn {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #b88c92;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  .login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 6px 0 24px;
+    font-size: 13px;
+  }
+
+  .remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbb0b4;
+    cursor: pointer;
+  }
+
+  .remember-label input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #8a6469;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .remember-label input[type="checkbox"]:checked {
+    border-color: #ff4d5e;
+    background: #ff4d5e;
+  }
+
+  .remember-label input[type="checkbox"]:checked::after {
+    content: "✓";
+    color: #fff;
+    font-size: 11px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .forgot-link {
+    color: #ff4d5e;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .agree {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #e2c5c9;
+    margin: 14px 0 20px;
+    cursor: pointer;
+  }
+
+  .agree input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #f5a982;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff8a7a, #ffb696);
+    color: #240c0f;
+    font-weight: 800;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 999px;
+    border: 1px solid #9e333e;
+    background: transparent;
+    color: #ff4d5e;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+  }
+    .app-shell {
+    display: none;
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 74px;
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.9);
+    overflow-x: hidden;
+  }
+
+  .app-shell.active-dash { display: block; }
+  #rLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(18, 6, 8, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  #rLoader.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .loader-box {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: rgba(35, 12, 16, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  .loader-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 3.5px solid transparent;
+    border-top-color: #ff8c7a;
+    border-right-color: #ffba9c;
+    animation: spinRing 0.85s linear infinite;
+  }
+
+  .loader-logo {
+    width: 74px;
+    height: auto;
+    object-fit: contain;
+    -webkit-mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 58%, transparent 98%);
+    mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 58%, transparent 98%);
+  }
+
+  @keyframes spinRing {
+    to { transform: rotate(360deg); }
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .modal-backdrop.show { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-wrap {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 344px;
+    background: #3b151a;
+    border: 1px solid #6b2831;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+    animation: popScale 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+
+  @keyframes popScale {
+    from { transform: scale(0.88); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-head {
+    background: linear-gradient(90deg, #ff7e79, #ffb396);
+    padding: 13px 16px;
+    text-align: center;
+    color: #fff;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-head p { margin: 4px 0 0; font-size: 11px; opacity: 0.95; }
+
+  .modal-body {
+    padding: 14px;
+    text-align: center;
+    color: #f8e4e7;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .modal-img-full {
+    width: 100%;
+    height: auto;
+    max-height: 62vh;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: block;
+    background: #240c10;
+  }
+
+  .modal-confirm-btn {
+    width: 78%;
+    margin: 6px auto 4px;
+    display: block;
+    padding: 11px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .deposit-tier {
+    background: #2b0f13;
+    border: 1px solid #572129;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  .tier-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tier-bonus { color: #ff9c7a; }
+  .tier-desc { font-size: 11px; color: #cbb0b4; margin-bottom: 8px; }
+
+  .tier-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tier-bar {
+    flex: 1;
+    height: 16px;
+    background: #1d090c;
+    border-radius: 999px;
+    font-size: 10px;
+    color: #e6cfd2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tier-btn {
+    padding: 5px 16px;
+    border-radius: 999px;
+    border: 1px solid #ff8a7a;
+    background: transparent;
+    color: #ff9c8a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #4f1d24;
+    font-size: 12px;
+    color: #d8b8bd;
+  }
+
+  .modal-footer-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .modal-act-btn {
+    padding: 7px 20px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .modal-close-below {
+    margin-top: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    background: rgba(25, 8, 11, 0.8);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+    .tab-page { display: none; }
+  .tab-page.active { display: block; }
+  .home-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #230c10;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .home-logo {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    -webkit-mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 58%, transparent 98%);
+    mask-image: radial-gradient(ellipse 75% 72% at 50% 50%, #000 58%, transparent 98%);
+  }
+
+  .home-top-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-action-img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    cursor: pointer;
+    display: block;
+  }
+
+  .hero-slider {
+    position: relative;
+    margin: 4px 14px 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 152px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(25px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+
+  .hero-slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .slider-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 5;
+  }
+
+  .slider-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.45);
+    transition: width 0.25s, background 0.25s;
+  }
+
+  .slider-dot.active {
+    width: 16px;
+    background: #ffd180;
+  }
+
+  .ticker-bar {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 999px;
+    padding: 7px 10px 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ticker-wrap {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-text {
+    display: inline-block;
+    font-size: 12px;
+    color: #f3d5d9;
+    padding-left: 100%;
+    animation: marqueeScroll 14s linear infinite;
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .detail-pill {
+    background: linear-gradient(90deg, #ff7e79, #ffb396);
+    color: #2b0d11;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cat-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 2px 10px 16px;
+    text-align: center;
+  }
+
+  .cat-item { cursor: pointer; }
+
+  .cat-box {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .cat-box img {
+    width: 62px;
+    height: 62px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .cat-item span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f3d5d9;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 14px 10px;
+  }
+
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .sec-bar {
+    width: 4px;
+    height: 16px;
+    border-radius: 4px;
+    background: #ff6b78;
+  }
+
+  .all-badge {
+    background: #3b151a;
+    border: 1px solid #5c222a;
+    color: #f5a982;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 14px 12px;
+  }
+
+  .game-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3 / 3.7;
+    background: #361419;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .game-card:active { transform: scale(0.96); }
+
+  .game-card img.game-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .view-all-btn {
+    display: block;
+    width: calc(100% - 28px);
+    margin: 2px auto 18px;
+    padding: 9px;
+    border-radius: 999px;
+    border: 1px solid #8a343f;
+    background: transparent;
+    color: #ff9c8a;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .right-floats {
+    position: fixed;
+    right: max(10px, calc(50vw - 205px));
+    bottom: 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 45;
+  }
+  .float-img-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+    background: transparent;
+  }
+
+  .float-img-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .desktop-toast {
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ff7e79, #ffb396);
+    color: #2b0d11;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    z-index: 46;
+    white-space: nowrap;
+  }
+    .act-header {
+    background: linear-gradient(180deg, #ff817d 0%, #d95b59 100%);
+    padding: 14px 16px 18px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+
+  .act-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .act-stat-box {
+    background: rgba(35, 12, 16, 0.25);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .act-stat-box small { font-size: 11px; opacity: 0.9; display: block; }
+  .act-stat-box strong { font-size: 18px; font-weight: 900; }
+
+  .bonus-detail-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .act-icons-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 8px;
+    padding: 14px 12px 6px;
+    text-align: center;
+  }
+
+  .act-icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .act-mini-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0 auto 6px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .act-mini-icon img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .act-icon-item span {
+    font-size: 11px;
+    color: #e6cfd2;
+    line-height: 1.25;
+    display: block;
+  }
+
+  .act-two-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .act-sub-card {
+    background: #361419;
+    border: 1px solid #4e1c23;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .act-sub-img-wrap {
+    width: 100%;
+    height: 104px;
+    background: linear-gradient(180deg, #f48674 0%, #e56b5f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .act-sub-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .act-sub-text { padding: 10px 10px 12px; }
+
+  .act-sub-card h4 {
+    margin: 0 0 4px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ff9c8a;
+  }
+
+  .act-sub-card p {
+    margin: 0;
+    font-size: 11px;
+    color: #cbb0b4;
+    line-height: 1.35;
+  }
+
+  .promo-banner-list {
+    padding: 4px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .promo-card {
+    background: #361419;
+    border: 1px solid #541f27;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .promo-card-art {
+    width: 100%;
+    overflow: hidden;
+    background: #2b0f13;
+  }
+
+  .promo-card-art img {
+    width: 100%;
+    height: auto;
+    max-height: 185px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .agency-top {
+    background: linear-gradient(180deg, #ff817d 0%, #d45856 100%);
+    padding: 14px 16px 24px;
+    text-align: center;
+  }
+
+  .agency-top h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+  .comm-num { font-size: 28px; font-weight: 900; }
+
+  .comm-pill {
+    display: inline-block;
+    background: rgba(35, 12, 16, 0.35);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin: 6px 0;
+  }
+
+  .sub-table {
+    margin: -14px 14px 14px;
+    background: #361419;
+    border: 1px solid #572129;
+    border-radius: 14px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sub-col-head {
+    background: #4a1b22;
+    padding: 9px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffd180;
+  }
+
+  .sub-col-body {
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 1px solid #4a1b22;
+  }
+
+  .sub-col-body:last-child { border-right: none; }
+  .sub-stat { margin-bottom: 10px; }
+  .sub-stat b { display: block; font-size: 15px; color: #ff9c8a; }
+  .sub-stat span { font-size: 11px; color: #cbb0b4; }
+
+  .invite-cta {
+    display: block;
+    width: calc(100% - 28px);
+    margin: 0 auto 14px;
+    padding: 13px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .menu-list {
+    padding: 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .menu-row {
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ff9c8a;
+    cursor: pointer;
+  }
+  .menu-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .menu-row-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .promo-data-box {
+    margin: 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .promo-data-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #ff9c8a;
+  }
+
+  .promo-data-title img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .promo-data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  .promo-data-grid b {
+    font-size: 16px;
+    color: #ff9c8a;
+  }
+  .wallet-head {
+    background: linear-gradient(180deg, #ff817d 0%, #e06462 100%);
+    padding: 14px 16px 22px;
+    text-align: center;
+    color: #ff9c8a;
+  }
+
+  .wallet-head h2 { margin: 0 0 12px; font-size: 18px; color: #ff9c8a; }
+
+  .wallet-top-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 6px;
+  }
+
+  .wallet-bal { font-size: 28px; font-weight: 900; margin: 4px 0; color: #ff9c8a; }
+
+  .wallet-sub-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #ff9c8a;
+  }
+
+  .wallet-sub-stats b { color: #ff9c8a; }
+
+  .wallet-card {
+    margin: 14px;
+    background: #361419;
+    border: 1px solid #541f27;
+    border-radius: 16px;
+    padding: 16px 14px;
+    color: #ff9c8a;
+  }
+
+  .rings-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .ring-circle {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ff9c8a;
+    position: relative;
+  }
+
+  .ring-1 { background: conic-gradient(#4d1d24 0% 100%); }
+  .ring-2 { background: conic-gradient(#4d1d24 0% 100%); }
+
+  .ring-inner {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #361419;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ff9c8a;
+  }
+
+  .wallet-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: #ff9c8a;
+  }
+
+  .w-act-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 6px;
+    border-radius: 12px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .w-act-icon img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .sub-wallets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 14px;
+    color: #ff9c8a;
+  }
+
+  .sub-w-box {
+    background: #361419;
+    border: 1px solid #541f27;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    color: #ff9c8a;
+  }
+
+  .acc-header {
+    background: linear-gradient(180deg, #ff817d 0%, #cf5250 100%);
+    padding: 18px 16px 44px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #ff9c8a;
+  }
+
+  .acc-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #3b151a;
+    border: 2px solid #ffe082;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .acc-avatar img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .acc-info h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ff9c8a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .vip-badge-img {
+    height: 22px;
+    width: auto;
+    object-fit: contain;
+    display: inline-block;
+  }
+
+  .uid-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(90deg, #ff7847, #ff9b54);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .acc-last-login {
+    font-size: 11px;
+    color: #ff9c8a;
+    opacity: 0.95;
+  }
+
+  .acc-bal-card {
+    margin: -30px 14px 14px;
+    background: #4a171e;
+    border: 1px solid #6b242e;
+    border-radius: 14px;
+    padding: 14px 12px 16px;
+    color: #ff9c8a;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  }
+
+  .acc-bal-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 14px;
+  }
+
+  .acc-bal-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ff9c8a;
+  }
+
+  .acc-refresh-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    cursor: pointer;
+    display: block;
+  }
+
+  .acc-quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    color: #ff9c8a;
+  }
+
+  .acc-quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .acc-quick-icon-box {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .acc-quick-icon-box img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .acc-quick-icon-box img.quick-lg-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .acc-grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 14px 14px;
+  }
+
+  .acc-tile {
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .acc-tile-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .acc-tile b { display: block; font-size: 13px; color: #ff9c8a; }
+  .acc-tile span { font-size: 10.5px; color: #cbb0b4; }
+
+  .service-box {
+    margin: 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 14px;
+    color: #ff9c8a;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: #ff9c8a;
+  }
+
+  .service-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .service-icon-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .logout-btn {
+    display: block;
+    width: calc(100% - 28px);
+    margin: 14px auto;
+    padding: 12px;
+    border-radius: 999px;
+    border: 1px solid #ff6b78;
+    background: transparent;
+    color: #ff9c8a;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+    #depositPage {
+    display: none;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 84px;
+    color: #ff9c8a;
+  }
+
+  #depositPage.show { display: block; }
+
+  .dp-topbar {
+    background: #2b0f13;
+    border-bottom: 1px solid #441920;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ff9c8a;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .dp-topbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ff9c8a;
+  }
+
+  .dp-hist-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #ff9c8a;
+    cursor: pointer;
+  }
+
+  .dp-bal-card {
+    margin: 12px 14px;
+    min-height: 116px;
+    border-radius: 16px;
+    padding: 18px 16px;
+    background: linear-gradient(125deg, #f5ad82 0%, #e47c62 55%, #cf5d50 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  }
+
+  .dp-bal-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #3d1216;
+    margin-bottom: 8px;
+  }
+
+  .dp-bal-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 900;
+    color: #2b0d11;
+  }
+
+  .dp-method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 0 14px 12px;
+  }
+
+  .dp-method-card {
+    position: relative;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 10px 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .dp-method-card.active {
+    background: linear-gradient(180deg, #ff8f82 0%, #f3a588 100%);
+    border-color: #ffb89c;
+  }
+
+  .dp-bonus-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #ff4d4d;
+    color: #2b0d11;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-top-right-radius: 11px;
+    border-bottom-left-radius: 10px;
+  }
+
+  .dp-method-img {
+    width: 68px;
+    height: 44px;
+    object-fit: contain;
+    display: block;
+    margin: 2px auto 6px;
+  }
+
+  .dp-method-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ff9c8a;
+  }
+
+  .dp-method-card.active .dp-method-name {
+    color: #2b0d11;
+  }
+
+  .dp-section-card {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .dp-sec-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #ff9c8a;
+    margin-bottom: 12px;
+  }
+
+  .dp-sec-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .dp-channel-box {
+    background: linear-gradient(90deg, #ff9688 0%, #f7b396 100%);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #2b0d11;
+    cursor: pointer;
+  }
+
+  .dp-channel-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 3px;
+    color: #2b0d11;
+  }
+
+  .dp-channel-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #3d1216;
+  }
+
+  .dp-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #2b0d11;
+    background: #2b0d11;
+    box-shadow: inset 0 0 0 3px #f7b396;
+    flex-shrink: 0;
+  }
+
+  .dp-amt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .dp-amt-btn {
+    background: #290e12;
+    border: 1px solid #4e1c23;
+    border-radius: 10px;
+    padding: 10px 6px;
+    color: #ff9c8a;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .dp-amt-btn.active {
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    border-color: #ffb89c;
+  }
+
+  .dp-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #290e12;
+    border: 1px solid #4e1c23;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .dp-rupee {
+    color: #ff9c8a;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .dp-input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #ff9c8a;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .dp-input-wrap input::placeholder {
+    color: #c9867b;
+  }
+
+  .dp-clear-x {
+    background: #5b4347;
+    color: #ff9c8a;
+    border: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .dp-rules-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: #ff9c8a;
+    line-height: 1.55;
+  }
+
+  .dp-rules-list li {
+    margin-bottom: 7px;
+  }
+
+  .dp-rules-list li::marker {
+    color: #ff6b78;
+  }
+
+  .dp-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: #2d1014;
+    border-top: 1px solid #4f1d24;
+    padding: 10px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 65;
+  }
+
+  .dp-bottom-bar.show {
+    display: flex;
+  }
+
+  .dp-meta-line {
+    font-size: 11.5px;
+    color: #ff9c8a;
+    line-height: 1.35;
+  }
+
+  .dp-meta-line strong {
+    color: #ff9c8a;
+  }
+
+  .dp-submit-btn {
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 26px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #arUpiPayPage {
+    display: none;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 36px;
+    color: #ff9c8a;
+  }
+
+  #arUpiPayPage.show { display: block; }
+
+  .aru-topbar {
+    background: #2b0f13;
+    border-bottom: 1px solid #441920;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 35;
+  }
+
+  .aru-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #ff9c8a;
+  }
+
+  .aru-cs-btn {
+    background: #471c23;
+    border: 1px solid #692932;
+    color: #ff9c8a;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .aru-amt-bar {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #3c161c;
+  }
+
+  .aru-amt-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 900;
+    color: #ff9c8a;
+  }
+
+  .aru-copy-icon {
+    font-size: 15px;
+    color: #ff9c8a;
+    cursor: pointer;
+  }
+
+  .aru-timer {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ff6b78;
+  }
+
+  .aru-sec-title {
+    padding: 12px 16px 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ff9c8a;
+  }
+
+  .aru-pay-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 14px 10px;
+  }
+
+  .aru-pm-card {
+    background: #361419;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 0;
+    height: 54px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .aru-pm-card.active {
+    border-color: #ffb89c;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .aru-pm-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .aru-qr-card {
+    margin: 6px 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+
+  .aru-qr-box {
+    width: 176px;
+    height: 176px;
+    margin: 0 auto 12px;
+    background: #2b0f13;
+    border: 2px solid #692932;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aru-qr-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .aru-qr-note {
+    font-size: 12px;
+    color: #ff9c8a;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .aru-utr-box {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .aru-utr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .aru-utr-input {
+    flex: 1;
+    background: #270d11;
+    border: 1px solid #4e1c23;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #ff9c8a;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .aru-paste-btn {
+    background: #ff6b78;
+    color: #2b0d11;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .aru-remind-box {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #ff9c8a;
+    line-height: 1.5;
+  }
+
+  .aru-footer-btns {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    padding: 0 14px;
+  }
+
+  .aru-cancel-btn {
+    background: #471c23;
+    color: #ff9c8a;
+    border: 1px solid #692932;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .aru-submit-btn {
+    background: #5c373d;
+    color: #ff9c8a;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  .aru-submit-btn.ready {
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+  }
+
+  #withdrawPage {
+    display: none;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 28px;
+    color: #ff9c8a;
+  }
+
+  #withdrawPage.show { display: block; }
+
+  .wd-topbar {
+    background: linear-gradient(90deg, #ff817d 0%, #ffa08b 50%, #ffba9c 100%);
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .wd-topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .wd-hist-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .wd-avail-card {
+    margin: 14px;
+    min-height: 128px;
+    border-radius: 16px;
+    padding: 20px 18px;
+    background: linear-gradient(125deg, #f5ad82 0%, #e47c62 55%, #cf5d50 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  .wd-avail-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ff9c8a;
+    margin-bottom: 10px;
+  }
+
+  .wd-avail-amt-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 28px;
+    font-weight: 900;
+    color: #ff9c8a;
+  }
+
+  .wd-refresh-btn-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    cursor: pointer;
+    display: block;
+  }
+
+  .wd-dots {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    letter-spacing: 2px;
+    font-size: 13px;
+    color: #ff9c8a;
+  }
+
+  .wd-arpay-card {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .wd-arpay-icon-img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 10px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .wd-arpay-card p {
+    margin: 0;
+    font-size: 12px;
+    color: #ff9c8a;
+    line-height: 1.35;
+  }
+
+  .wd-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 14px 12px;
+    text-align: center;
+  }
+
+  .wd-method-box {
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .wd-method-box.active {
+    background: linear-gradient(180deg, #ff8f82 0%, #f3a588 100%);
+    border-color: #ffb89c;
+  }
+
+  .wd-method-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .wd-method-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ff9c8a;
+  }
+
+  .wd-method-box.active .wd-method-label {
+    color: #2b0d11;
+  }
+
+  .wd-add-upi-box {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px dashed #692932;
+    border-radius: 12px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .wd-add-upi-plus {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ff6b78;
+    color: #fff;
+    font-size: 22px;
+    line-height: 34px;
+    margin: 0 auto 6px;
+    font-weight: 700;
+  }
+
+  .wd-add-upi-box span {
+    font-size: 12.5px;
+    color: #ff9c8a;
+    font-weight: 600;
+  }
+
+  .wd-saved-upi-card {
+    display: none;
+    margin: 0 14px 14px;
+    background: linear-gradient(135deg, #5e63b6 0%, #4b388a 100%);
+    border-radius: 12px;
+    padding: 14px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+
+  .wd-saved-upi-card.show { display: block; }
+
+  .wd-saved-upi-card div {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .wd-form-card {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .wd-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .wd-preset-btn {
+    background: #270d11;
+    border: 1px solid #4e1c23;
+    border-radius: 8px;
+    padding: 8px 4px;
+    color: #ff9c8a;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .wd-preset-btn.active {
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    border-color: #ffb89c;
+  }
+
+  .wd-amt-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #270d11;
+    border: 1px solid #4e1c23;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .wd-rupee-sign {
+    color: #ff9c8a;
+    font-weight: 900;
+    font-size: 18px;
+  }
+
+  .wd-amt-input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #ff9c8a;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .wd-line-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .wd-all-btn {
+    background: transparent;
+    border: none;
+    color: #ff9c8a;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .wd-submit-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    border: none;
+    border-radius: 999px;
+    background: #6b5256;
+    color: #ff9c8a;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .wd-submit-btn.ready {
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+  }
+
+  .wd-rules-card {
+    margin: 0 14px 16px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 12px;
+    color: #ff9c8a;
+    line-height: 1.55;
+  }
+
+  .wd-rules-card ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  .wd-rules-card li { margin-bottom: 6px; }
+  .wd-rules-card span.hl { color: #ff9c8a; font-weight: 800; }
+
+  .wd-hist-head {
+    padding: 0 14px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #ff9c8a;
+  }
+
+  .wd-hist-bar {
+    width: 4px;
+    height: 16px;
+    border-radius: 4px;
+    background: #ff6b78;
+  }
+
+  .wd-nodata-box {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 12px;
+    padding: 26px 14px;
+    text-align: center;
+    color: #ff9c8a;
+    font-size: 13px;
+  }
+
+  .wd-all-hist-btn {
+    display: block;
+    width: calc(100% - 28px);
+    margin: 0 auto;
+    padding: 12px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+  }
+    #paymentMethodPage {
+    display: none;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 32px;
+    color: #ff9c8a;
+  }
+
+  #paymentMethodPage.show { display: block; }
+
+  .pm-topbar {
+    background: #2b0f13;
+    border-bottom: 1px solid #441920;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .pm-topbar h2 {
+    margin: 0 auto;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    padding-right: 24px;
+  }
+
+  .pm-body { padding: 16px 14px; }
+  .pm-field { margin-bottom: 14px; }
+
+  .pm-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .pm-input {
+    width: 100%;
+    background: #3d181e;
+    border: 1px solid #59232c;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .pm-input:focus {
+    border-color: #ff8a7a;
+  }
+
+  .pm-note {
+    font-size: 11px;
+    color: #d8a9af;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .pm-notice-box {
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: #cbb0b4;
+    line-height: 1.45;
+    margin: 12px 0 18px;
+  }
+
+  .pm-notice-title {
+    color: #ff6b78;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .pm-save-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .pm-overlay-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .pm-overlay-modal.show { display: flex; }
+
+  .alert-card {
+    width: 100%;
+    max-width: 344px;
+    background: #4e1f26;
+    border: 1px solid #75313c;
+    border-radius: 16px;
+    padding: 18px 16px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.75);
+  }
+
+  .alert-confirm-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff817d, #ffba9c);
+    color: #2b0d11;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .toast-center-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9900;
+    background: rgba(24, 10, 12, 0.94);
+    color: #ff9c8a;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    max-width: 260px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.7);
+    display: none;
+  }
+
+  .toast-center-box.show { display: block; }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 60px;
+    background: #2d1014;
+    border-top: 1px solid #4f1d24;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    z-index: 60;
+  }
+
+  .bottom-nav.hide-nav { display: none; }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #b88c92;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .nav-item.active { color: #ff8a7a; }
+
+  .nav-icon-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #nav-account .nav-icon-img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .promo-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .promo-diamond {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ff9d92 0%, #f07b72 100%);
+    border: 3px solid #2d1014;
+    margin-top: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .promo-diamond-gem {
+    width: 24px;
+    height: 20px;
+    background: #ffffff;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 35%, 50% 100%, 0% 35%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .promo-diamond-gem::after {
+    content: "";
+    width: 10px;
+    height: 8px;
+    background: #f4867c;
+    clip-path: polygon(20% 0%, 80% 0%, 100% 35%, 50% 100%, 0% 35%);
+    margin-top: 2px;
+  }
+
+  .promo-center-wrap span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #b88c92;
+    margin-top: 2px;
+  }
+
+  .promo-center-wrap.active span { color: #ff8a7a; }
+
+  #wingoPage {
+    display: none;
+    background: #230c10;
+    min-height: 100vh;
+    padding-bottom: 32px;
+    color: #ff9c8a;
+    position: relative;
+  }
+
+  #wingoPage.show { display: block; }
+
+  .wg-topbar {
+    background: #2b0f13;
+    border-bottom: 1px solid #441920;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 42;
+  }
+
+  .wg-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wg-wallet-card {
+    margin: 12px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 16px;
+    padding: 16px 14px 14px;
+    text-align: center;
+  }
+
+  .wg-bal-amount {
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wg-bal-label {
+    font-size: 12.5px;
+    color: #cbb0b4;
+    margin: 4px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .wg-bal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .wg-wd-btn {
+    background: #e95b5b;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-dp-btn {
+    background: linear-gradient(90deg, #55c96a, #37a84e);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-notice-bar {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 999px;
+    padding: 7px 10px 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wg-modes-row {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+
+  .wg-mode-item {
+    cursor: pointer;
+    padding: 6px 4px;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+
+  .wg-mode-item.active {
+    background: linear-gradient(180deg, #ff817d 0%, #e0615d 100%);
+  }
+
+  .wg-mode-clock {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 5px;
+    border-radius: 50%;
+    background: #6c3b42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .wg-mode-item.active .wg-mode-clock {
+    background: #ff5a5f;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+
+  .wg-mode-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #b88c92;
+    line-height: 1.2;
+  }
+
+  .wg-mode-item.active .wg-mode-name {
+    color: #fff;
+  }
+
+  .wg-ticket-card {
+    margin: 0 14px 12px;
+    background: linear-gradient(90deg, #f3937e 0%, #e46f63 52%, #f18f7b 100%);
+    border-radius: 16px;
+    padding: 14px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  .wg-ticket-left {
+    flex: 1;
+    padding-right: 10px;
+    border-right: 1.5px dashed rgba(255,255,255,0.55);
+  }
+
+  .wg-howto-btn {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.7);
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .wg-mode-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .wg-recent-balls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .wg-mini-ball-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: inline-block;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .wg-ticket-right {
+    padding-left: 12px;
+    text-align: right;
+    min-width: 146px;
+  }
+
+  .wg-time-rem-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .wg-digit-boxes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+
+  .wg-digit-box {
+    background: #fff3eb;
+    color: #e45749;
+    font-size: 18px;
+    font-weight: 900;
+    width: 24px;
+    height: 30px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wg-digit-colon {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 0 1px;
+  }
+
+  .wg-period-code {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+
+  .wg-board-card {
+    margin: 0 14px 12px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 16px;
+    padding: 12px;
+    position: relative;
+  }
+
+  .wg-color-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .wg-color-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+    height: 46px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: transparent;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    transition: transform 0.12s;
+  }
+
+  .wg-color-btn:active { transform: scale(0.96); }
+
+  .wg-color-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .wg-numbers-box {
+    background: #280e12;
+    border-radius: 14px;
+    padding: 10px 8px;
+    margin-bottom: 12px;
+  }
+
+  .wg-num-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .wg-num-item {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: transparent;
+    border: none;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+
+  .wg-num-item:active { transform: scale(0.94); }
+
+  .wg-num-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .wg-mult-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+  }
+
+  .wg-random-btn {
+    background: transparent;
+    border: 1.5px solid #ff6b78;
+    color: #ff7c88;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .wg-mult-btn {
+    flex: 1;
+    min-width: 38px;
+    background: #280e12;
+    border: 1px solid #471920;
+    color: #d8b8bd;
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-mult-btn.active {
+    background: #2f7d46;
+    border-color: #46a862;
+    color: #fff;
+  }
+
+  .wg-bs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+
+  .wg-bs-btn {
+    border: none;
+    padding: 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .wg-bs-btn.big { background: linear-gradient(90deg, #ff9933, #f07d18); }
+  .wg-bs-btn.small { background: linear-gradient(90deg, #4da6ff, #2979e6); }
+    .wg-big-countdown-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(25, 8, 11, 0.72);
+    border-radius: 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 25;
+  }
+
+  .wg-big-countdown-overlay.show { display: flex; }
+
+  .wg-big-num-box {
+    width: 112px;
+    height: 148px;
+    background: #d83b36;
+    border-radius: 16px;
+    color: #1a0709;
+    font-size: 96px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+  }
+
+  .wg-subtabs-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 4px 14px 12px;
+  }
+
+  .wg-subtab-btn {
+    background: #361419;
+    border: 1px solid #4d1c23;
+    color: #cbb0b4;
+    border-radius: 10px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-subtab-btn.active {
+    background: linear-gradient(90deg, #ff817d, #ffb696);
+    color: #2b0d11;
+    border-color: transparent;
+  }
+
+  .wg-panel-card {
+    margin: 0 14px 14px;
+    background: #361419;
+    border: 1px solid #4f1d24;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .wg-hist-head-row {
+    background: #481a21;
+    padding: 11px 10px;
+    display: grid;
+    grid-template-columns: 1.45fr 0.7fr 0.85fr 0.85fr;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+  }
+
+  .wg-hist-row {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1.45fr 0.7fr 0.85fr 0.85fr;
+    align-items: center;
+    text-align: center;
+    font-size: 12px;
+    border-bottom: 1px solid #471920;
+  }
+
+  .wg-hist-row:last-child { border-bottom: none; }
+
+  .wg-res-num {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .wg-color-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .wg-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .wg-dot.green { background: #29c75f; }
+  .wg-dot.red { background: #ff4d4d; }
+  .wg-dot.violet { background: #b858f5; }
+
+  .wg-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px;
+  }
+
+  .wg-page-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: none;
+    background: #ff7e79;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-chart-stat-row {
+    padding: 7px 8px;
+    display: grid;
+    grid-template-columns: 1.35fr repeat(10, 1fr);
+    align-items: center;
+    text-align: center;
+    font-size: 10.5px;
+    border-bottom: 1px solid #471920;
+  }
+
+  .wg-chart-row {
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 1.35fr repeat(10, 1fr) 0.75fr;
+    align-items: center;
+    text-align: center;
+    font-size: 11px;
+    border-bottom: 1px solid #471920;
+  }
+
+  .wg-chart-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid #8f656b;
+    color: #d8b8bd;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  .wg-chart-circle.hit-green { background: #29c75f; border-color: #29c75f; color: #fff; }
+  .wg-chart-circle.hit-red { background: #ff4d4d; border-color: #ff4d4d; color: #fff; }
+  .wg-chart-circle.hit-violet { background: linear-gradient(135deg, #29c75f 50%, #b858f5 50%); border-color: #b858f5; color: #fff; }
+  .wg-chart-circle.hit-violet-red { background: linear-gradient(135deg, #ff4d4d 50%, #b858f5 50%); border-color: #b858f5; color: #fff; }
+
+  .wg-bs-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  .wg-bs-badge.big { background: #f28c28; }
+  .wg-bs-badge.small { background: #3b82f6; }
+
+  .wg-floats {
+    position: fixed;
+    right: max(10px, calc(50vw - 205px));
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 43;
+  }
+
+  .wg-float-boost {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe270, #f59e0b);
+    border: 2px solid #fff3b0;
+    color: #3b151a;
+    font-size: 24px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+
+  .wg-float-dragon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ff9e44, #d94e1f);
+    border: 2px solid #ffd28a;
+    color: #fff;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+
+  #wgBetSheetBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    z-index: 9200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  #wgBetSheetBackdrop.show { display: flex; }
+
+  .wg-bet-sheet {
+    width: 100%;
+    max-width: 430px;
+    background: #351318;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.7);
+  }
+
+  .wg-sheet-head {
+    padding: 14px 16px;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(180deg, #49b869, #2f8e4d);
+  }
+
+  .wg-sheet-head.violet { background: linear-gradient(180deg, #a84be6, #7a28b5); }
+  .wg-sheet-head.red { background: linear-gradient(180deg, #e04848, #b52b2b); }
+  .wg-sheet-head.big { background: linear-gradient(180deg, #f39325, #cf7010); }
+  .wg-sheet-head.small { background: linear-gradient(180deg, #4299f5, #256ec4); }
+
+  .wg-sheet-pick-pill {
+    margin-top: 8px;
+    background: #fff;
+    color: #230c10;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .wg-sheet-body { padding: 14px 16px; }
+
+  .wg-sheet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .wg-sheet-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .wg-base-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .wg-base-btn {
+    background: #240c10;
+    border: 1px solid #4c1b22;
+    color: #e6cfd2;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .wg-base-btn.active {
+    background: #38a156;
+    border-color: #38a156;
+    color: #fff;
+  }
+
+  .wg-qty-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wg-qty-step {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: none;
+    background: #38a156;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .wg-qty-val {
+    width: 74px;
+    text-align: center;
+    background: #240c10;
+    border: 1px solid #4c1b22;
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .wg-sheet-foot {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .wg-sheet-cancel {
+    background: #260d11;
+    color: #cbb0b4;
+    border: none;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .wg-sheet-confirm {
+    background: #38a156;
+    color: #fff;
+    border: none;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #wgEnergyModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 9300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  #wgEnergyModal.show { display: flex; }
+
+  .wg-energy-card {
+    width: 100%;
+    max-width: 380px;
+    background: #381319;
+    border: 1px solid #692932;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+  }
+
+  .wg-energy-head {
+    background: linear-gradient(90deg, #ff7e79, #ffb396);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #2b0d11;
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  #wgWinPopup, #wgLossPopup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 9400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  #wgWinPopup.show, #wgLossPopup.show { display: flex; }
+
+  .wg-result-card {
+    width: 100%;
+    max-width: 344px;
+    background: #2b0d11;
+    border: 2px solid #8a343f;
+    border-radius: 20px;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.8);
+    animation: popScale 0.25s ease;
+  }
+
+  .wg-result-head-win {
+    background: linear-gradient(90deg, #ff817d, #ffb696);
+    padding: 14px 16px;
+    color: #2b0d11;
+  }
+
+  .wg-result-head-loss {
+    background: linear-gradient(90deg, #6e232c, #3b151a);
+    padding: 14px 16px;
+    color: #ffb3a7;
+    border-bottom: 1px solid #6b2831;
+  }
+
+  .wg-result-body {
+    padding: 18px 16px 14px;
+    background: #3b151a;
+  }
+</style>
+</head>
+<body>
+
+  <div id="splashScreen">
+    <img src="https://i.ibb.co/b56T7ksd/IMG-20261128-121337.jpg" alt="Splash Screen">
+  </div>
+  <div class="auth-container" id="authShell">
+    <div id="registerScreen" class="screen active">
+      <div class="top-header">
+        <div class="nav-row">
+          <button type="button" class="back-btn" onclick="switchScreen('loginScreen')" aria-label="Back">&#8249;</button>
+          <img src="https://i.ibb.co/XPtY8Xq/1795867865874.png" alt="RAXI.WIN" class="center-logo">
+          <div class="lang-badge">
+            <span class="flag-icon">
+              <svg viewBox="0 0 36 36" width="24" height="24">
+                <circle cx="18" cy="18" r="18" fill="#ffffff"/>
+                <path fill="#b22234" d="M2 10h32v3H2zm0 6h32v3H2zm0 6h32v3H2zm4 6h24v3H6zM6 4h24v3H6z"/>
+                <path fill="#3c3b6e" d="M0 18A18 18 0 0 1 18 0v18H0z"/>
+              </svg>
+            </span>
+            <span>EN</span>
+          </div>
+        </div>
+
+        <div class="header-text">
+          <h1>Register</h1>
+          <p>Please register by phone number or email</p>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <svg viewBox="0 0 28 32" width="24" height="28">
+          <rect x="4" y="3" width="20" height="26" rx="4" fill="#c41e3a"/>
+          <rect x="4" y="19" width="20" height="10" rx="3" fill="#ff3355"/>
+          <rect x="4" y="17.5" width="20" height="2" fill="#4a0812"/>
+          <rect x="10.5" y="22.5" width="7" height="2.4" rx="1.2" fill="#4a0812"/>
+        </svg>
+        <span>Register your phone</span>
+      </div>
+
+      <form class="form-body" id="registerForm">
+        <div class="field">
+          <div class="field-label">Phone number</div>
+          <div class="input-row">
+            <div class="prefix"><span>+91</span><span>&#8964;</span></div>
+            <input type="tel" id="regPhone" class="input-box" placeholder="Please enter the phone number" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Set password</div>
+          <input type="password" id="regPass" class="input-box" placeholder="Set password" required>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Confirm password</div>
+          <input type="password" id="regConfirmPass" class="input-box" placeholder="Confirm password" required>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Invite code</div>
+          <input type="text" id="regInvite" class="input-box" placeholder="Please enter the invitation code">
+        </div>
+
+        <label class="agree">
+          <input type="checkbox" checked required>
+          <span>I have read and agree 【Privacy Agreement】</span>
+        </label>
+
+        <button type="submit" class="btn-primary">Register</button>
+        <button type="button" class="btn-secondary" onclick="switchScreen('loginScreen')">I have an account — Login</button>
+      </form>
+    </div>
+
+    <div id="loginScreen" class="screen">
+      <div class="top-header">
+        <div class="nav-row">
+          <button type="button" class="back-btn" onclick="switchScreen('registerScreen')" aria-label="Back">&#8249;</button>
+          <img src="https://i.ibb.co/XPtY8Xq/1795867865874.png" alt="RAXI.WIN" class="center-logo">
+          <div class="lang-badge">
+            <span class="flag-icon">
+              <svg viewBox="0 0 36 36" width="24" height="24">
+                <circle cx="18" cy="18" r="18" fill="#ffffff"/>
+                <path fill="#b22234" d="M2 10h32v3H2zm0 6h32v3H2zm0 6h32v3H2zm4 6h24v3H6zM6 4h24v3H6z"/>
+                <path fill="#3c3b6e" d="M0 18A18 18 0 0 1 18 0v18H0z"/>
+              </svg>
+            </span>
+            <span>EN</span>
+          </div>
+        </div>
+
+        <div class="header-text">
+          <h1>Log in</h1>
+          <p>Please log in with your phone number or email<br>If you forget your password, please contact customer service</p>
+        </div>
+      </div>
+
+      <div class="dual-tabs">
+        <div class="dual-tab active" id="tabPhone" onclick="setLoginMode('phone')">
+          <svg viewBox="0 0 28 32" width="22" height="26">
+            <rect x="4" y="3" width="20" height="26" rx="4" fill="#c41e3a"/>
+            <rect x="4" y="19" width="20" height="10" rx="3" fill="#ff3355"/>
+            <rect x="4" y="17.5" width="20" height="2" fill="#4a0812"/>
+            <rect x="10.5" y="22.5" width="7" height="2.4" rx="1.2" fill="#4a0812"/>
+          </svg>
+          <span>Phone Number</span>
+        </div>
+
+        <div class="dual-tab" id="tabEmail" onclick="setLoginMode('email')">
+          <svg viewBox="0 0 28 24" width="24" height="22">
+            <rect x="2" y="3" width="24" height="18" rx="3" fill="#d98a93"/>
+            <path d="M3 4l11 9 11-9" fill="none" stroke="#230c10" stroke-width="2"/>
+          </svg>
+          <span>Email</span>
+        </div>
+      </div>
+
+      <form class="form-body" id="loginForm">
+        <div class="field" id="loginPhoneGroup">
+          <div class="field-label">
+            <svg viewBox="0 0 28 32" width="18" height="20">
+              <rect x="4" y="3" width="20" height="26" rx="4" fill="#c41e3a"/>
+              <rect x="4" y="19" width="20" height="10" rx="3" fill="#ff3355"/>
+              <rect x="4" y="17.5" width="20" height="2" fill="#4a0812"/>
+              <rect x="10.5" y="22.5" width="7" height="2.4" rx="1.2" fill="#4a0812"/>
+            </svg>
+            <span>Phone number</span>
+          </div>
+          <div class="input-row">
+            <div class="prefix"><span>+91</span><span>&#8964;</span></div>
+            <input type="tel" id="loginPhone" class="input-box" placeholder="Please enter the phone number" required>
+          </div>
+        </div>
+
+        <div class="field" id="loginEmailGroup" style="display:none;">
+          <div class="field-label">
+            <svg viewBox="0 0 28 24" width="18" height="16">
+              <rect x="2" y="3" width="24" height="18" rx="3" fill="#ff4d5e"/>
+              <path d="M3 4l11 9 11-9" fill="none" stroke="#230c10" stroke-width="2"/>
+            </svg>
+            <span>Email</span>
+          </div>
+          <input type="email" id="loginEmail" class="input-box" placeholder="Please enter your email">
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ff4d5e" stroke-width="2.2"/>
+              <rect x="4" y="10" width="16" height="11" rx="3" fill="#ff4d5e"/>
+              <circle cx="12" cy="15.5" r="1.6" fill="#230c10"/>
+            </svg>
+            <span>Password</span>
+          </div>
+          <div class="password-wrap">
+            <input type="password" id="loginPass" class="input-box" placeholder="Password" required>
+            <button type="button" class="eye-btn" onclick="togglePassword()" aria-label="Toggle Password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label class="remember-label">
+            <input type="checkbox" id="rememberCheck">
+            <span>Remember password</span>
+          </label>
+          <a class="forgot-link" onclick="openTelegramSupport()">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Log in</button>
+        <button type="button" class="btn-secondary" onclick="switchScreen('registerScreen')">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="rLoader">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <img src="https://i.ibb.co/zVFXCZ1S/1795867865874.png" alt="Loading" class="loader-logo">
+    </div>
+  </div>
+
+  <div id="modal1" class="modal-backdrop">
+    <div class="modal-wrap">
+      <div class="modal-card">
+        <div class="modal-head"><h3>Welcome Bonus Up to ₹488</h3></div>
+        <div class="modal-body">
+          <img src="https://i.ibb.co/pjcBYRkr/1795867647202.png" alt="Welcome Bonus" class="modal-img-full">
+          <p style="margin:0 0 10px;font-size:12.5px;">Complete your first deposit today and claim your welcome bonus automatically!</p>
+          <button class="modal-confirm-btn" onclick="nextModal(1)">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal2" class="modal-backdrop">
+    <div class="modal-wrap">
+      <div class="modal-card">
+        <div class="modal-head"><h3>Welcome to the RAXI AGENT</h3></div>
+        <div class="modal-body">
+          <img src="https://i.ibb.co/5XJmc1fZ/1795868075900.png" alt="RAXI Agent" class="modal-img-full">
+          <p style="margin:0 0 12px;font-size:12.5px;text-align:left;">• Invite friends to register and earn daily commission rebates automatically.<br>• Higher subordinate activity unlocks higher agent salary tiers.</p>
+          <button class="modal-confirm-btn" onclick="nextModal(2)">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal3" class="modal-backdrop">
+    <div class="modal-wrap">
+      <div class="modal-card" style="max-width:360px;">
+        <div class="modal-head">
+          <h3>Extra first deposit bonus</h3>
+          <p>Each account can only receive rewards once</p>
+        </div>
+        <div class="modal-body" style="padding:12px;max-height:320px;overflow-y:auto;">
+          <div class="deposit-tier">
+            <div class="tier-top"><span>First deposit 200</span><span class="tier-bonus">+ ₹18.00</span></div>
+            <div class="tier-desc">Deposit 200 for the first time and you will receive 18 bonus</div>
+            <div class="tier-bottom"><div class="tier-bar">0/200</div><button class="tier-btn" onclick="closeAllModals(); openDepositPage('home')">Deposit</button></div>
+          </div>
+          <div class="deposit-tier">
+            <div class="tier-top"><span>First deposit 500</span><span class="tier-bonus">+ ₹58.00</span></div>
+            <div class="tier-desc">Deposit 500 for the first time and you will receive 58 bonus</div>
+            <div class="tier-bottom"><div class="tier-bar">0/500</div><button class="tier-btn" onclick="closeAllModals(); openDepositPage('home')">Deposit</button></div>
+          </div>
+          <div class="deposit-tier">
+            <div class="tier-top"><span>First deposit 1000</span><span class="tier-bonus">+ ₹108.00</span></div>
+            <div class="tier-desc">Deposit 1000 for the first time and you will receive 108 bonus</div>
+            <div class="tier-bottom"><div class="tier-bar">0/1000</div><button class="tier-btn" onclick="closeAllModals(); openDepositPage('home')">Deposit</button></div>
+          </div>
+          <div class="deposit-tier" style="margin-bottom:0;">
+            <div class="tier-top"><span>First deposit 3000</span><span class="tier-bonus">+ ₹288.00</span></div>
+            <div class="tier-desc">Deposit 3000 for the first time and you will receive 288 bonus</div>
+            <div class="tier-bottom"><div class="tier-bar">0/3000</div><button class="tier-btn" onclick="closeAllModals(); openDepositPage('home')">Deposit</button></div>
+          </div>
+        </div>
+        <div class="modal-footer-row">
+          <label><input type="checkbox" id="noRemindCheck"> No more reminders today</label>
+          <button class="modal-act-btn" onclick="closeAllModals(); switchTab('activity')">Activity</button>
+        </div>
+      </div>
+      <button type="button" class="modal-close-below" onclick="closeAllModals()" aria-label="Close popup">×</button>
+    </div>
+  </div>
+    <div class="app-shell" id="dashShell">
+    <div id="tab-home" class="tab-page active">
+      <div class="home-topbar">
+        <img src="https://i.ibb.co/zVFXCZ1S/1795867865874.png" alt="RAXI.WIN" class="home-logo">
+        <div class="home-top-icons">
+          <img src="https://i.ibb.co/tw44p1r3/1795874720092.png" alt="Download" class="top-action-img" onclick="alert('App Download')">
+          <img src="https://i.ibb.co/d0HwpZkj/1795874763498.png" alt="Customer Service" class="top-action-img" onclick="openTelegramSupport()">
+        </div>
+      </div>
+
+      <div class="hero-slider" id="heroSlider">
+        <div class="hero-slide active"><img src="https://i.ibb.co/1ffC5X0z/1795868683761.png" alt="5% Monthly 3 Day Recharge Bonus"></div>
+        <div class="hero-slide"><img src="https://i.ibb.co/Swbn27gL/1795868976649.png" alt="2%-6% Instant Extra Bonus"></div>
+        <div class="hero-slide"><img src="https://i.ibb.co/PZmZ5rhr/1795868406203.png" alt="Mission Bonus Claim Now"></div>
+        <div class="hero-slide"><img src="https://i.ibb.co/jvT9pqrM/1795868515962.png" alt="Daily Check In Bonus"></div>
+        <div class="slider-dots" id="sliderDots">
+          <div class="slider-dot active"></div><div class="slider-dot"></div><div class="slider-dot"></div><div class="slider-dot"></div>
+        </div>
+      </div>
+
+      <div class="ticker-bar">
+        <span style="color:#ff6b78;">📢</span>
+        <div class="ticker-wrap"><span class="ticker-text">Dear User, Welcome to RAXI.WIN! Enjoy instant deposits, daily check-in bonuses, and 24/7 fast withdrawals.</span></div>
+        <button class="detail-pill" onclick="switchTab('activity')">Detail</button>
+      </div>
+
+      <div class="cat-strip">
+        <div class="cat-item" onclick="document.getElementById('sec-popular').scrollIntoView({behavior:'smooth'})"><div class="cat-box"><img src="https://i.ibb.co/WvYjTp7r/1795858952942.png" alt="Popular"></div><span>Popular</span></div>
+        <div class="cat-item" onclick="document.getElementById('sec-lottery').scrollIntoView({behavior:'smooth'})"><div class="cat-box"><img src="https://i.ibb.co/DDmKFW8m/1795858998447.png" alt="Lottery"></div><span>Lottery</span></div>
+        <div class="cat-item" onclick="document.getElementById('sec-minigames').scrollIntoView({behavior:'smooth'})"><div class="cat-box"><img src="https://i.ibb.co/LzgxmZZG/1795859016779.png" alt="Mini games"></div><span>Mini games</span></div>
+        <div class="cat-item" onclick="document.getElementById('sec-slots').scrollIntoView({behavior:'smooth'})"><div class="cat-box"><img src="https://i.ibb.co/1YWMdS9N/1795859038587.png" alt="Slots"></div><span>Slots</span></div>
+        <div class="cat-item" onclick="alert('Sports section coming soon!')"><div class="cat-box"><img src="https://i.ibb.co/mF8TDzhG/IMG-20261128-152509.png" alt="Sports"></div><span>Sports</span></div>
+      </div>
+
+      <div class="sec-head"><div class="sec-title"><span class="sec-bar"></span><span>Platform recommendation</span></div><span class="all-badge">ALL 6</span></div>
+      <div class="game-grid">
+        <div class="game-card"><img src="https://i.ibb.co/8nKBz7nR/1795861432853.png" alt="Aviator" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/VWSVBfyX/1795861542332.png" alt="Cricket King" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/xt0fyqMm/1795861576577.png" alt="Money Coming" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/27Ygpj4h/1795860971081.png" alt="Super Ace" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/tpMVYSfF/1795861629860.png" alt="Mines" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/G3b8ZG5F/1795860915006.png" alt="Fortune Tiger" class="game-thumb"></div>
+      </div>
+
+      <div class="sec-head" id="sec-popular"><div class="sec-title"><span class="sec-bar"></span><span>Popular</span></div><span class="all-badge">ALL 24</span></div>
+      <div class="game-grid">
+        <div class="game-card"><img src="https://i.ibb.co/ymBX755g/1795861683577.png" alt="Aviator" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/JFc99C5t/1795860808566.png" alt="Super Ace" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/tpMVYSfF/1795861629860.png" alt="Mines" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/ksg3DfmK/1795860885832.png" alt="Dice" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/fVc4Ggd6/1795860943850.png" alt="Dragon Tiger" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/cSrJcT0K/1795861476875.png" alt="Crazy Time" class="game-thumb"></div>
+      </div>
+      <button class="view-all-btn" onclick="alert('All Popular Games')">View All</button>
+
+      <div class="sec-head" id="sec-lottery"><div class="sec-title"><span class="sec-bar"></span><span>Lottery</span></div><span class="all-badge">ALL 5</span></div>
+      <div class="game-grid">
+        <div class="game-card" onclick="openWingoPage('home')"><img src="https://i.ibb.co/rRJw51ww/1795861251661.png" alt="WINGO" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/qF7TWCG8/1795861273479.png" alt="K3 LOTTERY" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/DDcS17f6/1795861302285.png" alt="5D LOTTERY" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/4gdj4Mqh/1795861320895.png" alt="TRX WINGO" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/23Qt05SC/1795861341147.png" alt="MOTO RACING" class="game-thumb"></div>
+      </div>
+
+      <div class="sec-head" id="sec-minigames"><div class="sec-title"><span class="sec-bar"></span><span>Mini games</span></div><span class="all-badge">ALL 133</span></div>
+      <div class="game-grid">
+        <div class="game-card"><img src="https://i.ibb.co/tp7nPkNG/1795862593216.png" alt="LIMBO" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/k26QpXWp/1795862616790.png" alt="GOAL" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/sdBzZmnX/1795862640751.png" alt="PUBG 1MIN" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/9ms8F90B/1795862663413.png" alt="WHEEL" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/PZJJ84MS/1795862688423.png" alt="PLINKO" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/3yHKVfG7/1795862714653.png" alt="TOWER" class="game-thumb"></div>
+      </div>
+      <button class="view-all-btn" onclick="alert('All 133 Mini Games')">View All</button>
+
+      <div class="sec-head" id="sec-slots"><div class="sec-title"><span class="sec-bar"></span><span>Slots</span></div><span class="all-badge">ALL 10</span></div>
+      <div class="game-grid">
+        <div class="game-card"><img src="https://i.ibb.co/cSrJcT0K/1795861476875.png" alt="JILI" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/WvxVFx5C/IMG-20261128-160434.jpg" alt="PG SOFT" class="game-thumb"></div>
+        <div class="game-card"><img src="https://i.ibb.co/rRJw51ww/1795861251661.png" alt="CQ9" class="game-thumb"></div>
+      </div>
+
+      <div class="right-floats">
+        <div class="float-img-btn" onclick="switchTab('activity')" title="Gift Bonus"><img src="https://i.ibb.co/tpvyFh7Z/1795863222766.png" alt="Gift"></div>
+        <div class="float-img-btn" onclick="switchTab('activity')" title="Lucky Wheel"><img src="https://i.ibb.co/nGLxD9k/1795863298100.png" alt="Wheel"></div>
+        <div class="float-img-btn" onclick="openTelegramSupport()" title="Telegram Customer Service"><img src="https://i.ibb.co/zTcC2kD2/1795863357146.png" alt="Telegram"></div>
+      </div>
+
+      <div class="desktop-toast" id="desktopToast">
+        <span>Get ₹13 Add to Desktop</span>
+        <span style="cursor:pointer;font-size:15px;" onclick="document.getElementById('desktopToast').style.display='none'">×</span>
+      </div>
+    </div>
+
+    <div id="tab-activity" class="tab-page">
+      <div class="act-header">
+        <img src="https://i.ibb.co/zVFXCZ1S/1795867865874.png" alt="RAXI.WIN" class="home-logo">
+        <div class="act-stats">
+          <div class="act-stat-box"><small>Today's bonus</small><strong>0.00</strong></div>
+          <div class="act-stat-box"><small>Total bonus</small><strong>0.00</strong></div>
+        </div>
+        <button class="bonus-detail-btn" onclick="alert('Bonus Details History')">Bonus details</button>
+      </div>
+
+      <div class="act-icons-row">
+        <div class="act-icon-item"><div class="act-mini-icon"><img src="https://i.ibb.co/qLD088Fg/1795866681694.png" alt="Activity award"></div><span>Activity award</span></div>
+        <div class="act-icon-item"><div class="act-mini-icon"><img src="https://i.ibb.co/6Sj8rjG/1795876054873.png" alt="Invitation bonus"></div><span>Invitation bonus</span></div>
+        <div class="act-icon-item"><div class="act-mini-icon"><img src="https://i.ibb.co/dJtNhN9F/1795866729341.png" alt="Betting rebate"></div><span>Betting rebate</span></div>
+        <div class="act-icon-item"><div class="act-mini-icon"><img src="https://i.ibb.co/BHBc9fKh/1795866747500.png" alt="Super jackpot"></div><span>Super jackpot</span></div>
+        <div class="act-icon-item"><div class="act-mini-icon"><img src="https://i.ibb.co/39mKkZzr/1795866769847.png" alt="First gift"></div><span>First gift</span></div>
+      </div>
+
+      <div class="act-two-cards">
+        <div class="act-sub-card"><div class="act-sub-img-wrap"><img src="https://i.ibb.co/3mSbTqbr/1795866818144.png" alt="Gifts"></div><div class="act-sub-text"><h4>Gifts</h4><p>Enter the redemption code to receive gift rewards</p></div></div>
+        <div class="act-sub-card"><div class="act-sub-img-wrap"><img src="https://i.ibb.co/QvpD22ZT/1795866849054.png" alt="Attendance bonus"></div><div class="act-sub-text"><h4>Attendance bonus</h4><p>The more consecutive days you sign in, the higher the reward</p></div></div>
+      </div>
+
+      <div class="promo-banner-list">
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/9mpn6rGG/1795877878510.png" alt="First deposit get free 488"></div></div>
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/4nXtVdPf/1795879534694.png" alt="5% monthly 3 day recharge bonus"></div></div>
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/CC7qYgb/1795879700109.png" alt="Lucky roulette - iphone 18"></div></div>
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/vxhhCYLV/1795880136131.png" alt="Mission bonus claim now"></div></div>
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/TxLpNfTV/1795880852779.png" alt="Check in daily bonus up to 7000"></div></div>
+        <div class="promo-card"><div class="promo-card-art"><img src="https://i.ibb.co/hJLLNxrt/1795881048878.png" alt="Invite friends bonus up to 308,888"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-promotion" class="tab-page">
+      <div class="agency-top">
+        <h2>Agency</h2>
+        <div class="comm-num">0</div>
+        <div class="comm-pill">Yesterday's total commission</div>
+        <div style="font-size:11.5px;opacity:0.9;">Upgrade the level to increase commission income</div>
+      </div>
+
+      <div class="sub-table">
+        <div class="sub-col-head">Direct subordinates</div>
+        <div class="sub-col-head">Team subordinates</div>
+        <div class="sub-col-body">
+          <div class="sub-stat"><b>0</b><span>Number of register</span></div>
+          <div class="sub-stat"><b style="color:#4caf50;">0</b><span>Deposit number</span></div>
+          <div class="sub-stat"><b style="color:#ff9800;">0</b><span>Deposit amount</span></div>
+          <div class="sub-stat" style="margin:0;"><b>0</b><span>Number of people making first deposit</span></div>
+        </div>
+        <div class="sub-col-body">
+          <div class="sub-stat"><b>0</b><span>Number of register</span></div>
+          <div class="sub-stat"><b style="color:#4caf50;">0</b><span>Deposit number</span></div>
+          <div class="sub-stat"><b style="color:#ff9800;">0</b><span>Deposit amount</span></div>
+          <div class="sub-stat" style="margin:0;"><b>0</b><span>Number of people making first deposit</span></div>
+        </div>
+      </div>
+
+      <button class="invite-cta" onclick="copyInviteCode()">INVITATION LINK</button>
+
+      <div class="menu-list">
+        <div class="menu-row" onclick="copyInviteCode()"><span class="menu-row-left"><img src="https://i.ibb.co/6c8RdKTG/IMG-20261128-222022.png" alt="Copy invitation code" class="menu-row-icon"><span>Copy invitation code</span></span><span>28939396904 ❐</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/qKMn74w/IMG-20261128-222203.png" alt="Subordinate data" class="menu-row-icon"><span>Subordinate data</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/hxJPj1x4/IMG-20261128-222113.png" alt="Commission detail" class="menu-row-icon"><span>Commission detail</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/Mytd5cZB/IMG-20261128-222521.png" alt="Invitation rules" class="menu-row-icon"><span>Invitation rules</span></span><span>›</span></div>
+        <div class="menu-row" onclick="openTelegramSupport()"><span class="menu-row-left"><img src="https://i.ibb.co/Pz6QfdRR/IMG-20261128-222306.png" alt="Agent line customer service" class="menu-row-icon"><span>Agent line customer service</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/B5JHj3jn/IMG-20261128-222409.png" alt="Rebate ratio" class="menu-row-icon"><span>Rebate ratio</span></span><span>›</span></div>
+      </div>
+
+      <div class="promo-data-box">
+        <div class="promo-data-title"><img src="https://i.ibb.co/nNpwBBK1/IMG-20261128-222619.png" alt="Promotion data"><span>Promotion data</span></div>
+        <div class="promo-data-grid">
+          <div><b>0.00</b><div style="font-size:11px;color:#cbb0b4;">This Week</div></div>
+          <div><b>0.00</b><div style="font-size:11px;color:#cbb0b4;">Total commission</div></div>
+          <div><b>0</b><div style="font-size:11px;color:#cbb0b4;">Direct Subordinate</div></div>
+          <div><b>0</b><div style="font-size:11px;color:#cbb0b4;">Total number of subordinates in the team</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-wallet" class="tab-page">
+      <div class="wallet-head">
+        <h2>Wallet</h2>
+        <img src="https://i.ibb.co/xTSN66s/IMG-20261129-085146.png" alt="Wallet" class="wallet-top-icon">
+        <div class="wallet-bal">₹0.00</div>
+        <div style="font-size:12px;opacity:0.95;">Total balance</div>
+        <div class="wallet-sub-stats"><div><b>0</b><div>Total Withdrawal Amount</div></div><div><b>0</b><div>Total deposit amount</div></div></div>
+      </div>
+
+      <div class="wallet-card">
+        <div class="rings-row">
+          <div><div class="ring-circle ring-1"><div class="ring-inner">0%</div></div><div style="font-weight:800;font-size:14px;">₹0.00</div><div style="font-size:11.5px;">Main wallet</div></div>
+          <div><div class="ring-circle ring-2"><div class="ring-inner">0%</div></div><div style="font-weight:800;font-size:14px;">₹0.00</div><div style="font-size:11.5px;">3rd party wallet</div></div>
+        </div>
+
+        <button class="invite-cta" style="width:100%;margin:0;" onclick="alert('Main wallet transferred!')">Main wallet transfer</button>
+
+        <div class="wallet-actions">
+          <div onclick="openDepositPage('wallet')" style="cursor:pointer;"><div class="w-act-icon"><img src="https://i.ibb.co/CLhTRbp/1795867037959.png" alt="Deposit"></div><span>Deposit</span></div>
+          <div onclick="openWithdrawPage('wallet')" style="cursor:pointer;"><div class="w-act-icon"><img src="https://i.ibb.co/8LLqdNb4/1795867017912.png" alt="Withdraw"></div><span>Withdraw</span></div>
+          <div onclick="openDepositPage('wallet')" style="cursor:pointer;"><div class="w-act-icon"><img src="https://i.ibb.co/y2kBnyC/1795866994648.png" alt="Deposit history"></div><span>Deposit history</span></div>
+          <div onclick="openWithdrawPage('wallet')" style="cursor:pointer;"><div class="w-act-icon"><img src="https://i.ibb.co/dwm3pW9c/1795866947634.png" alt="Withdrawal history"></div><span>Withdrawal history</span></div>
+        </div>
+      </div>
+
+      <div class="sub-wallets">
+        <div class="sub-w-box"><div style="font-weight:800;font-size:15px;">0.00</div><div style="font-size:12px;margin-top:4px;">ARGame</div></div>
+        <div class="sub-w-box"><div style="font-weight:800;font-size:15px;">0.00</div><div style="font-size:12px;margin-top:4px;">Lottery</div></div>
+      </div>
+    </div>
+
+    <div id="tab-account" class="tab-page">
+      <div class="acc-header">
+        <div class="acc-avatar"><img src="https://i.ibb.co/vCfcVvc1/1795867080115.png" alt="Profile Picture"></div>
+        <div class="acc-info">
+          <h3><span id="accMemberName">MEMBERNNGKFPHN</span><img src="https://i.ibb.co/35jF7Zfg/1795924108647.png" alt="VIP 1" class="vip-badge-img"></h3>
+          <div class="uid-pill" onclick="copyUid()"><span id="accUidBadgeText">UID | 936900</span><img src="https://i.ibb.co/JF2520M3/1795867142626.png" alt="UID" style="width:16px;height:16px;object-fit:contain;display:block;"></div>
+          <div class="acc-last-login">Last login: <span id="realTimeLastLogin">2026-11-30 18:01:00</span></div>
+        </div>
+      </div>
+
+      <div class="acc-bal-card">
+        <div style="font-size:12px;color:#ff9c8a;">Total balance</div>
+        <div class="acc-bal-top"><span class="acc-bal-num" id="accBalanceDisplay">₹0.00</span><img src="https://i.ibb.co/Jj0JHDR1/1795867142626.png" alt="Refresh" class="acc-refresh-img" onclick="showCenterToast('Balance refreshed!')"></div>
+        <div class="acc-quick-row">
+          <div class="acc-quick-item" onclick="switchTab('wallet')"><div class="acc-quick-icon-box"><img src="https://i.ibb.co/Swm1yDpr/1795866928227.png" alt="Wallet" class="quick-lg-icon"></div><span>Wallet</span></div>
+          <div class="acc-quick-item" onclick="openDepositPage('account')"><div class="acc-quick-icon-box"><img src="https://i.ibb.co/hS38Wdj/IMG-20261129-092746.png" alt="Deposit"></div><span>Deposit</span></div>
+          <div class="acc-quick-item" onclick="openWithdrawPage('account')"><div class="acc-quick-icon-box"><img src="https://i.ibb.co/Pzs0rB9j/1795924837904.png" alt="Withdraw"></div><span>Withdraw</span></div>
+          <div class="acc-quick-item"><div class="acc-quick-icon-box"><img src="https://i.ibb.co/6cWHFh1D/1795866880264.png" alt="VIP" class="quick-lg-icon"></div><span>VIP</span></div>
+        </div>
+      </div>
+
+      <div class="acc-grid-2x2">
+        <div class="acc-tile"><img src="https://i.ibb.co/F439f1xN/1795925776747.png" alt="Game history" class="acc-tile-icon"><div><b>Game history</b><span>My game history</span></div></div>
+        <div class="acc-tile"><img src="https://i.ibb.co/x8Gc2FBK/1795925748088.png" alt="Transaction" class="acc-tile-icon"><div><b>Transaction</b><span>My transaction history</span></div></div>
+        <div class="acc-tile" onclick="openDepositPage('account')"><img src="https://i.ibb.co/k635DfbS/IMG-20261128-222521.png" alt="Deposit" class="acc-tile-icon"><div><b>Deposit</b><span>My deposit history</span></div></div>
+        <div class="acc-tile" onclick="openWithdrawPage('account')"><img src="https://i.ibb.co/5Xn4TtWD/1795925718016.png" alt="Withdraw" class="acc-tile-icon"><div><b>Withdraw</b><span>My withdraw history</span></div></div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/5gdS9CJR/1795925700559.png" alt="Notification" class="menu-row-icon"><span>Notification</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/qL0zmsX7/1795925683207.png" alt="Gifts" class="menu-row-icon"><span>Gifts</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/YBfWByJn/1795925665408.png" alt="My top up coupons" class="menu-row-icon"><span>My top up coupons</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/mrPx7PQC/1795925640964.png" alt="Game Statics" class="menu-row-icon"><span>Game Statics</span></span><span>›</span></div>
+        <div class="menu-row"><span class="menu-row-left"><img src="https://i.ibb.co/kss0FpNN/1795925625812.png" alt="Language" class="menu-row-icon"><span>Language</span></span><span>English ›</span></div>
+      </div>
+
+      <div class="service-box">
+        <div style="font-weight:800;font-size:14px;color:#ff9c8a;">Service center</div>
+        <div class="service-grid">
+          <div class="service-item"><img src="https://i.ibb.co/1Y81BKsL/1795925604974.png" alt="Settings" class="service-icon-img"><span>Settings</span></div>
+          <div class="service-item"><img src="https://i.ibb.co/n8kBrzPD/1795925589805.png" alt="Feedback" class="service-icon-img"><span>Feedback</span></div>
+          <div class="service-item"><img src="https://i.ibb.co/Zz6f3p03/1795925573596.png" alt="Announcement" class="service-icon-img"><span>Announcement</span></div>
+          <div class="service-item" onclick="openTelegramSupport()"><img src="https://i.ibb.co/przW9XH6/1795925547433.png" alt="Customer service" class="service-icon-img"><span>Customer service</span></div>
+          <div class="service-item"><img src="https://i.ibb.co/qFLHFcyn/1795925520727.png" alt="Beginner's guide" class="service-icon-img"><span>Beginner's guide</span></div>
+          <div class="service-item"><img src="https://i.ibb.co/s9Cs0Smd/1795925491785.png" alt="About us" class="service-icon-img"><span>About us</span></div>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="logoutToAuth()">⏻ Log out</button>
+    </div>
+
+    <div id="depositPage">
+      <div class="dp-topbar">
+        <button type="button" class="back-btn" onclick="closeDepositPage()" aria-label="Back">&#8249;</button>
+        <span class="dp-topbar-title">Deposit</span>
+        <span class="dp-hist-link" onclick="showCenterToast('Deposit history is empty')">Deposit history</span>
+      </div>
+
+      <div class="dp-bal-card">
+        <div class="dp-bal-label">Balance</div>
+        <div class="dp-bal-row"><span id="dpBalanceText">₹0.00</span><img src="https://i.ibb.co/Jj0JHDR1/1795867142626.png" alt="Refresh" class="wd-refresh-btn-img" onclick="showCenterToast('Deposit balance refreshed!')"></div>
+        <div class="wd-dots" style="color:#3d1216;">••••</div>
+      </div>
+
+      <div class="dp-method-grid">
+        <div class="dp-method-card active" id="dpMethod_UPI x QR" onclick="selectDepositMethod('UPI x QR', 'Phonepe_QR')"><span class="dp-bonus-tag">+3%</span><img src="https://i.ibb.co/9kFnLT7R/1795960070125.png" alt="UPI x QR" class="dp-method-img"><div class="dp-method-name">UPI x QR</div></div>
+        <div class="dp-method-card" id="dpMethod_QR Pay" onclick="selectDepositMethod('QR Pay', 'QRPay_Fast')"><img src="https://i.ibb.co/9HGh7F4V/1795960148009.png" alt="QR Pay" class="dp-method-img"><div class="dp-method-name">QR Pay</div></div>
+        <div class="dp-method-card" id="dpMethod_Online Pay" onclick="selectDepositMethod('Online Pay', 'OnlinePay_UPI')"><img src="https://i.ibb.co/dC6rzBD/1795959980403.png" alt="Online Pay" class="dp-method-img"><div class="dp-method-name">Online Pay</div></div>
+        <div class="dp-method-card" id="dpMethod_Now UPI" onclick="selectDepositMethod('Now UPI', 'NowUPI_Instant')"><img src="https://i.ibb.co/1fhJbNsD/IMG-20261129-163533.png" alt="Now UPI" class="dp-method-img"><div class="dp-method-name">Now UPI</div></div>
+      </div>
+
+      <div class="dp-section-card">
+        <div class="dp-sec-heading"><img src="https://i.ibb.co/0ywYY2ZS/1795961733289.png" alt="Select channel" class="dp-sec-icon"><span>Select channel</span></div>
+        <div class="dp-channel-box" onclick="showCenterToast('Channel selected: ' + selectedDpChannel)">
+          <div><div class="dp-channel-title" id="dpChannelTitle">Phonepe_QR</div><div class="dp-channel-sub">Balance:100 - 50K</div><div class="dp-channel-sub" id="dpChannelBonus">Bonus: 3%</div></div>
+          <div class="dp-radio-dot"></div>
+        </div>
+      </div>
+
+      <div class="dp-section-card">
+        <div class="dp-sec-heading"><img src="https://i.ibb.co/SX59FrS1/1795961705113.png" alt="Deposit amount" class="dp-sec-icon"><span>Deposit amount</span></div>
+        <div class="dp-amt-grid">
+          <button type="button" class="dp-amt-btn active" onclick="selectDepositPreset(100, this)">₹ 100</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(300, this)">₹ 300</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(500, this)">₹ 500</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(800, this)">₹ 800</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(1000, this)">₹ 1K</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(2000, this)">₹ 2K</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(3000, this)">₹ 3K</button>
+          <button type="button" class="dp-amt-btn" onclick="selectDepositPreset(5000, this)">₹ 5K</button>
+        </div>
+        <div class="dp-input-wrap">
+          <span class="dp-rupee">₹</span>
+          <input type="number" id="dpAmountInput" value="100" placeholder="100.00 - 50,000.00" oninput="syncDepositMeta()">
+          <button type="button" class="dp-clear-x" onclick="clearDepositAmount()" aria-label="Clear">×</button>
+        </div>
+      </div>
+
+      <div class="dp-section-card">
+        <div class="dp-sec-heading"><img src="https://i.ibb.co/qLR7ftwX/1795925589805.png" alt="Recharge instructions" class="dp-sec-icon"><span>Recharge instructions</span></div>
+        <ul class="dp-rules-list">
+          <li>If the transfer time is up, please fill out the deposit form again.</li>
+          <li>The transfer amount must match the order you created, otherwise the money cannot be credited successfully.</li>
+          <li>If you transfer the wrong amount, our company will not be responsible for the lost amount!</li>
+          <li>Note: do not cancel the deposit order after the money has been transferred.</li>
+        </ul>
+      </div>
+
+      <div class="dp-bottom-bar" id="dpBottomBar">
+        <div class="dp-meta-line"><div>Recharge Method · <strong id="dpBottomMethod">UPI x QR</strong></div><div>Channel · <strong id="dpBottomChannel">Phonepe_QR</strong></div></div>
+        <button type="button" class="dp-submit-btn" onclick="submitDepositOrder()">Deposit</button>
+      </div>
+    </div>
+
+    <div id="arUpiPayPage">
+      <div class="aru-topbar"><button type="button" class="back-btn" onclick="closeArUpiPayPage()" aria-label="Back">&#8249;</button><span class="aru-title">ArUpiPay</span><button type="button" class="aru-cs-btn" onclick="openTelegramSupport()">Customer Service</button></div>
+      <div class="aru-amt-bar"><div class="aru-amt-left"><span id="aruPayAmtText">₹100.00</span><span class="aru-copy-icon" onclick="copyCurrentDepositAmt()">❐</span></div><div class="aru-timer" id="aruCountdownText">14:59</div></div>
+      <div class="aru-sec-title">Choose a payment method to pay</div>
+      <div class="aru-pay-methods">
+        <div class="aru-pm-card active" id="aruPaytmCard" onclick="selectAruPayApp('Paytm')"><img src="https://i.ibb.co/SXsjqy99/1795962477766.png" alt="Paytm"></div>
+        <div class="aru-pm-card" id="aruPhonePeCard" onclick="selectAruPayApp('PhonePe')"><img src="https://i.ibb.co/HffMfPpR/1795962500546.png" alt="PhonePe"></div>
+      </div>
+      <div class="aru-sec-title">Use Mobile Scan code to pay</div>
+      <div class="aru-qr-card">
+        <div class="aru-qr-box"><img id="aruQrImage" src="https://i.ibb.co/2H0QQYd/upi-qr-100.png" alt="UPI QR Code"></div>
+        <div class="aru-qr-note"><div>1.Please use another device to scan the QR code with your payment app</div><div>2.If you scan the QR code from this device's gallery, the payment amount may be limited (≤2000).</div></div>
+      </div>
+      <div class="aru-utr-box">
+        <div style="font-size:13px;font-weight:800;color:#ff9c8a;">Input UTR/ Paste UTR</div>
+        <div style="font-size:11px;color:#d89a90;margin-top:2px;">If you do not back fill UTR/ paste UTR, 100% will fail.</div>
+        <div class="aru-utr-row"><input type="text" id="aruUtrInput" class="aru-utr-input" maxlength="12" placeholder="Input 12 digits here" oninput="syncAruSubmitState()"><button type="button" class="aru-paste-btn" onclick="pasteAruUtr()">Paste</button></div>
+      </div>
+      <div class="aru-remind-box"><div style="font-weight:800;margin-bottom:4px;color:#ff9c8a;">Important reminder:</div><div>1.Do not pay for the same link repeatedly!</div><div>2.Paytm is wake up support!</div></div>
+      <div class="aru-footer-btns"><button type="button" class="aru-cancel-btn" onclick="closeArUpiPayPage()">Cancel</button><button type="button" class="aru-submit-btn" id="aruSubmitUtrBtn" onclick="submitAruUtr()">Submit to UTR not entered</button></div>
+    </div>
+
+    <div id="withdrawPage">
+      <div class="wd-topbar"><button type="button" class="back-btn" onclick="closeWithdrawPage()" aria-label="Back">&#8249;</button><span class="wd-topbar-title">Withdraw</span><span class="wd-hist-link" onclick="document.getElementById('wdHistorySection').scrollIntoView({behavior:'smooth'})">Withdrawal history</span></div>
+      <div class="wd-avail-card"><div class="wd-avail-label">Available balance</div><div class="wd-avail-amt-row"><span id="wdAvailBalanceText">₹0.00</span><img src="https://i.ibb.co/wZGH3Vn9/1795867142626.png" alt="Refresh" class="wd-refresh-btn-img" onclick="showCenterToast('Available balance refreshed!')"></div><div class="wd-dots">••••</div></div>
+      <div class="wd-arpay-card"><img src="https://i.ibb.co/0jxSJ2dF/1795932416708.png" alt="ARPay" class="wd-arpay-icon-img"><p>Supports UPI for fast payment, and bonuses for withdrawals</p></div>
+      <div class="wd-methods-grid">
+        <div class="wd-method-box" id="wdMethodBank" onclick="selectWdMethod('BANK CARD')"><img src="https://i.ibb.co/60BvjXjn/1795932559231.png" alt="BANK CARD" class="wd-method-img"><div class="wd-method-label">BANK CARD</div></div>
+        <div class="wd-method-box active" id="wdMethodUpi" onclick="selectWdMethod('UPI')"><img src="https://i.ibb.co/DDgCTCGg/1795932859890.png" alt="UPI" class="wd-method-img"><div class="wd-method-label">UPI</div></div>
+        <div class="wd-method-box" id="wdMethodUsdt" onclick="selectWdMethod('USDT')"><img src="https://i.ibb.co/gZvz0Q0n/1795933046681.png" alt="USDT" class="wd-method-img"><div class="wd-method-label">USDT</div></div>
+      </div>
+      <div class="wd-add-upi-box" id="wdAddUpiBox" onclick="openPaymentMethodPage()"><div class="wd-add-upi-plus">+</div><span id="wdAddLabel">Add UPI</span></div>
+      <div class="wd-saved-upi-card" id="wdSavedUpiCard" onclick="openPaymentMethodPage()"><div id="savedMethodTitle">UPI &nbsp;<span id="savedUpiHolder"></span></div><div id="savedUpiAddrText"></div></div>
+      <div class="wd-form-card">
+        <div class="wd-preset-grid">
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(500, this)">500</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(800, this)">800</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(1000, this)">1K</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(2000, this)">2K</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(3000, this)">3K</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(5000, this)">5K</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(10000, this)">10K</button>
+          <button type="button" class="wd-preset-btn" onclick="selectPresetAmt(30000, this)">30K</button>
+        </div>
+        <div class="wd-amt-input-wrap"><span class="wd-rupee-sign">₹</span><input type="number" id="wdAmountInput" placeholder="Please enter the amount" oninput="updateWdReceived()"></div>
+        <div class="wd-line-row"><span>Withdrawable balance <strong id="wdWithdrawableText">₹0.00</strong></span><button type="button" class="wd-all-btn" onclick="setWdAll()">All</button></div>
+        <div class="wd-line-row"><span>Withdrawal amount received</span><strong id="wdReceivedAmt" style="color:#ff9c8a;font-size:15px;">₹0.00</strong></div>
+        <button type="button" class="wd-submit-btn" id="wdSubmitBtn" onclick="submitWithdraw()">Withdraw</button>
+      </div>
+      <div class="wd-rules-card"><ul><li>Need to bet <span class="hl">₹0.00</span> to be able to withdraw</li><li>Withdraw time <span class="hl">00:00-23:59</span></li><li>Inday Remaining Withdrawal Times<span class="hl">3</span></li><li>Withdrawal amount range <span class="hl">₹200.00-₹200,000.00</span></li><li>Please check your registered bank information again before making a withdrawal. If your registered bank information is incorrect, our company will not be responsible for any losses you may incur.</li><li>If your registered bank information is incorrect, please contact customer service.</li></ul></div>
+      <div class="wd-hist-head" id="wdHistorySection"><span class="wd-hist-bar"></span><span>Withdrawal history</span></div>
+      <div id="wdHistoryListContainer"><div class="wd-nodata-box" id="wdNoDataBox">No data</div></div>
+      <button type="button" class="wd-all-hist-btn" onclick="showCenterToast('Showing all withdrawal history')">All history</button>
+    </div>
+
+    <div id="paymentMethodPage">
+      <div class="pm-topbar"><button type="button" class="back-btn" onclick="closePaymentMethodPage()" aria-label="Back">&#8249;</button><h2>Payment Method</h2></div>
+      <div class="pm-body">
+        <div class="pm-field"><div class="pm-label-row"><span>Full name</span></div><input type="text" id="pmFullName" class="pm-input" placeholder="Please enter your full name"><div class="pm-note">✓ This is your first payout account. The name will be locked once saved, and all future withdrawal methods must use the same name.</div></div>
+        <div class="pm-field"><div class="pm-label-row"><span>Phone Number</span></div><input type="tel" id="pmPhone" class="pm-input" placeholder="Please enter your phone number"><div class="pm-note">ⓘ For the security of your account, please fill in your real mobile phone number</div></div>
+        <div class="pm-field"><div class="pm-label-row"><span>UPI ID</span></div><input type="text" id="pmUpiId" class="pm-input" placeholder="Please enter your UPI ID"></div>
+        <div class="pm-field"><div class="pm-label-row"><span>Confirm UPI ID</span></div><input type="text" id="pmConfirmUpiId" class="pm-input" placeholder="Please enter your UPI ID"></div>
+        <div class="pm-notice-box"><div class="pm-notice-title">Security Notice:</div>For your safety, please avoid using your phone number as your UPI ID. This may expose you to potential fraud risks. Do not share OTPs or make any payments to unsolicited contacts claiming to be support.</div>
+        <button type="button" class="pm-save-btn" onclick="handleSaveUpiMethod()">Save</button>
+      </div>
+    </div>
+
+    <div id="bankAccountPage" style="display:none;background:#230c10;min-height:100vh;padding-bottom:32px;color:#ff9c8a;">
+      <div class="pm-topbar"><button type="button" class="back-btn" onclick="closeBankAccountPage()" aria-label="Back">&#8249;</button><h2>Add a bank account number</h2></div>
+      <div class="pm-body">
+        <div style="background:#38141a;border:1px solid #572129;border-radius:10px;padding:10px 12px;font-size:12px;color:#ff8a7a;margin-bottom:14px;">ⓘ To ensure the safety of your funds, please bind your bank account</div>
+        <div class="pm-field"><div class="pm-label-row"><span>🏦 Choose a bank</span></div><div onclick="openBankPickerModal()" style="background:#f3a88b;color:#2b0d11;font-weight:700;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13.5px;"><span id="selectedBankText">Please select a bank</span><span>›</span></div></div>
+        <div class="pm-field"><div class="pm-label-row"><span>👤 Full recipient's name</span></div><input type="text" id="bkRecipientName" class="pm-input" placeholder="Please enter recipient's name"></div>
+        <div class="pm-field"><div class="pm-label-row"><span>💳 Bank account number</span></div><input type="text" id="bkAccountNumber" class="pm-input" placeholder="Please enter your bank account number"></div>
+        <div class="pm-field"><div class="pm-label-row"><span>📱 Phone number</span></div><input type="tel" id="bkPhoneNumber" class="pm-input" placeholder="Please enter your phone number"></div>
+        <div class="pm-field"><div class="pm-label-row"><span>🔑 IFSC code</span></div><input type="text" id="bkIfscCode" class="pm-input" placeholder="Please enter IFSC code"></div>
+        <button type="button" class="pm-save-btn" style="margin-top:16px;" onclick="handleSaveBankAccount()">Save</button>
+      </div>
+    </div>
+
+    <div id="wingoPage">
+      <div class="wg-topbar">
+        <button type="button" class="back-btn" onclick="closeWingoPage()" aria-label="Back">&#8249;</button>
+        <img src="https://i.ibb.co/zVFXCZ1S/1795867865874.png" alt="RAXI.WIN" class="home-logo">
+        <div class="wg-topbar-right">
+          <img src="https://i.ibb.co/d0HwpZkj/1795874763498.png" alt="Customer Service" class="top-action-img" onclick="openTelegramSupport()">
+          <img id="wgSoundIconImg" src="https://i.ibb.co/V0TTyW24/1796038340824.png" alt="Sound" style="width:26px;height:26px;object-fit:contain;cursor:pointer;display:block;" onclick="toggleWingoSound()">
+        </div>
+      </div>
+
+      <div class="wg-wallet-card">
+        <div class="wg-bal-amount"><span id="wgBalanceText">₹0.00</span><img src="https://i.ibb.co/Jj0JHDR1/1795867142626.png" alt="Refresh" class="acc-refresh-img" onclick="showCenterToast('Balance refreshed!')"></div>
+        <div class="wg-bal-label"><img src="https://i.ibb.co/pBmdGdLL/1796038574644.png" alt="Wallet balance" style="width:18px;height:18px;object-fit:contain;display:inline-block;"><span>Wallet balance</span></div>
+        <div class="wg-bal-btns"><button type="button" class="wg-wd-btn" onclick="openWithdrawPage('wingo')">Withdraw</button><button type="button" class="wg-dp-btn" onclick="openDepositPage('wingo')">Deposit</button></div>
+      </div>
+
+      <div class="wg-notice-bar">
+        <span style="color:#ff6b78;">📢</span>
+        <div class="ticker-wrap"><span class="ticker-text">Thank you for being a valued member of RAXI.WIN! WinGo 1Min live rounds are controlled directly via Admin Panel.</span></div>
+        <button type="button" class="detail-pill" onclick="showCenterToast('WinGo 1Min synced with Admin Panel')">Detail</button>
+      </div>
+
+      <div class="wg-modes-row">
+        <div class="wg-mode-item" id="wgMode_30" onclick="selectWingoMode(30, 'WinGo 30sec')"><div class="wg-mode-clock">⏱️</div><div class="wg-mode-name">WinGo<br>30sec</div></div>
+        <div class="wg-mode-item active" id="wgMode_60" onclick="selectWingoMode(60, 'WinGo 1Min')"><div class="wg-mode-clock">🕒</div><div class="wg-mode-name">WinGo<br>1Min</div></div>
+        <div class="wg-mode-item" id="wgMode_180" onclick="selectWingoMode(180, 'WinGo 3Min')"><div class="wg-mode-clock">🕒</div><div class="wg-mode-name">WinGo<br>3Min</div></div>
+        <div class="wg-mode-item" id="wgMode_300" onclick="selectWingoMode(300, 'WinGo 5Min')"><div class="wg-mode-clock">🕒</div><div class="wg-mode-name">WinGo<br>5Min</div></div>
+      </div>
+
+      <div class="wg-ticket-card">
+        <div class="wg-ticket-left">
+          <button type="button" class="wg-howto-btn" onclick="openWingoRulesModal()"><img src="https://i.ibb.co/F410dQ1M/1796038307724.png" alt="How to play" style="width:14px;height:14px;object-fit:contain;display:inline-block;"><span>How to play</span></button>
+          <div class="wg-mode-label" id="wgCurrentModeTitle">WinGo 1Min</div>
+          <div class="wg-recent-balls" id="wgRecentBallsRow"></div>
+        </div>
+        <div class="wg-ticket-right">
+          <div class="wg-time-rem-title">Time remaining</div>
+          <div class="wg-digit-boxes">
+            <span class="wg-digit-box" id="wgMin1">0</span>
+            <span class="wg-digit-box" id="wgMin2">1</span>
+            <span class="wg-digit-colon">:</span>
+            <span class="wg-digit-box" id="wgSec1">0</span>
+            <span class="wg-digit-box" id="wgSec2">0</span>
+          </div>
+          <div class="wg-period-code" id="wgPeriodCodeText">20261130100010812</div>
+        </div>
+      </div>
+
+      <div class="wg-board-card">
+        <div class="wg-big-countdown-overlay" id="wgBigCountdown">
+          <div class="wg-big-num-box" id="wgBigDigit1">0</div>
+          <div class="wg-big-num-box" id="wgBigDigit2">5</div>
+        </div>
+
+        <div class="wg-color-row">
+          <button type="button" class="wg-color-btn" onclick="openWingoBetSheet('color', 'Green')" aria-label="Green"><img src="https://i.ibb.co/5gHjT99t/1796013686726.png" alt="Green"></button>
+          <button type="button" class="wg-color-btn" onclick="openWingoBetSheet('color', 'Violet')" aria-label="Violet"><img src="https://i.ibb.co/TqRTNzyw/1796013703236.png" alt="Violet"></button>
+          <button type="button" class="wg-color-btn" onclick="openWingoBetSheet('color', 'Red')" aria-label="Red"><img src="https://i.ibb.co/rG4hkGpv/1796013716639.png" alt="Red"></button>
+        </div>
+
+        <div class="wg-numbers-box"><div class="wg-num-grid" id="wgNumGrid"></div></div>
+
+        <div class="wg-mult-row">
+          <button type="button" class="wg-random-btn" onclick="triggerWingoRandomPick()">Random</button>
+          <button type="button" class="wg-mult-btn active" onclick="setWingoMultiplier(1, this)">X1</button>
+          <button type="button" class="wg-mult-btn" onclick="setWingoMultiplier(5, this)">X5</button>
+          <button type="button" class="wg-mult-btn" onclick="setWingoMultiplier(10, this)">X10</button>
+          <button type="button" class="wg-mult-btn" onclick="setWingoMultiplier(20, this)">X20</button>
+          <button type="button" class="wg-mult-btn" onclick="setWingoMultiplier(50, this)">X50</button>
+          <button type="button" class="wg-mult-btn" onclick="setWingoMultiplier(100, this)">X100</button>
+        </div>
+
+        <div class="wg-bs-row">
+          <button type="button" class="wg-bs-btn big" onclick="openWingoBetSheet('size', 'Big')"><span>Big</span></button>
+          <button type="button" class="wg-bs-btn small" onclick="openWingoBetSheet('size', 'Small')"><span>Small</span></button>
+        </div>
+      </div>
+
+      <div class="wg-subtabs-row">
+        <button type="button" class="wg-subtab-btn active" id="wgSubTab_history" onclick="switchWingoSubTab('history')">Game history</button>
+        <button type="button" class="wg-subtab-btn" id="wgSubTab_chart" onclick="switchWingoSubTab('chart')">Chart</button>
+        <button type="button" class="wg-subtab-btn" id="wgSubTab_my" onclick="switchWingoSubTab('my')">My history</button>
+      </div>
+
+      <div id="wgPanel_history" class="wg-panel-card">
+        <div class="wg-hist-head-row"><span>Period</span><span>Number</span><span>Big Small</span><span>Color</span></div>
+        <div id="wgGameHistoryBody"></div>
+        <div class="wg-pagination-bar">
+          <button type="button" class="wg-page-btn" onclick="changeWingoPage(-1)">‹</button>
+          <span id="wgPageIndicator" style="font-size:13px;font-weight:800;color:#fff;">1/50</span>
+          <button type="button" class="wg-page-btn" onclick="changeWingoPage(1)">›</button>
+        </div>
+      </div>
+
+      <div id="wgPanel_chart" class="wg-panel-card" style="display:none;">
+        <div class="wg-hist-head-row" style="grid-template-columns:1.4fr 1.6fr;"><span>Period</span><span>Number</span></div>
+        <div style="padding:10px 10px 6px;font-size:12px;font-weight:800;color:#fff;">Statistic (last 100 Periods)</div>
+        <div id="wgChartStatsBody"></div>
+        <div id="wgChartRowsBody"></div>
+        <div class="wg-pagination-bar">
+          <button type="button" class="wg-page-btn" onclick="changeWingoPage(-1)">‹</button>
+          <span id="wgChartPageIndicator" style="font-size:13px;font-weight:800;color:#fff;">1/50</span>
+          <button type="button" class="wg-page-btn" onclick="changeWingoPage(1)">›</button>
+        </div>
+      </div>
+
+      <div id="wgPanel_my" class="wg-panel-card" style="display:none;">
+        <div style="padding:12px 14px;border-bottom:1px solid #471920;display:flex;justify-content:flex-end;"><span style="font-size:12px;color:#ff9c8a;cursor:pointer;" onclick="showCenterToast('Showing all WinGo bet records')">Detail ⓘ</span></div>
+        <div id="wgMyHistoryBody"><div style="padding:36px 14px;text-align:center;color:#cbb0b4;font-size:13px;">No data</div></div>
+      </div>
+
+      <div class="wg-floats">
+        <div class="wg-float-boost" onclick="openWingoEnergyModal()" title="Energy Boost">⚡</div>
+        <div class="wg-float-dragon" onclick="showCenterToast('Long Dragon Assistant Active')" title="Dragon Assistant">🐲</div>
+      </div>
+    </div>
+        <div id="wgBetSheetBackdrop" onclick="if(event.target===this) closeWingoBetSheet()">
+      <div class="wg-bet-sheet">
+        <div class="wg-sheet-head" id="wgSheetHead">
+          <div style="font-size:17px;font-weight:900;" id="wgSheetModeTitle">WinGo 1Min</div>
+          <div class="wg-sheet-pick-pill" id="wgSheetPickText">Select Green</div>
+        </div>
+        <div class="wg-sheet-body">
+          <div class="wg-sheet-row">
+            <span class="wg-sheet-label">Balance</span>
+            <div class="wg-base-btns">
+              <button type="button" class="wg-base-btn active" onclick="setWingoBaseAmt(1, this)">1</button>
+              <button type="button" class="wg-base-btn" onclick="setWingoBaseAmt(10, this)">10</button>
+              <button type="button" class="wg-base-btn" onclick="setWingoBaseAmt(100, this)">100</button>
+              <button type="button" class="wg-base-btn" onclick="setWingoBaseAmt(1000, this)">1000</button>
+            </div>
+          </div>
+          <div class="wg-sheet-row">
+            <span class="wg-sheet-label">Quantity</span>
+            <div class="wg-qty-box">
+              <button type="button" class="wg-qty-step" onclick="stepWingoQty(-1)">−</button>
+              <div class="wg-qty-val" id="wgSheetQtyVal">1</div>
+              <button type="button" class="wg-qty-step" onclick="stepWingoQty(1)">+</button>
+            </div>
+          </div>
+          <div class="wg-mult-row" style="margin-bottom:12px;">
+            <button type="button" class="wg-mult-btn active" onclick="setWingoSheetMult(1, this)">X1</button>
+            <button type="button" class="wg-mult-btn" onclick="setWingoSheetMult(5, this)">X5</button>
+            <button type="button" class="wg-mult-btn" onclick="setWingoSheetMult(10, this)">X10</button>
+            <button type="button" class="wg-mult-btn" onclick="setWingoSheetMult(20, this)">X20</button>
+            <button type="button" class="wg-mult-btn" onclick="setWingoSheetMult(50, this)">X50</button>
+            <button type="button" class="wg-mult-btn" onclick="setWingoSheetMult(100, this)">X100</button>
+          </div>
+          <label class="agree" style="margin:6px 0 2px;"><input type="checkbox" id="wgAgreeRules" checked><span>I agree <strong style="color:#ff6b78;">《Pre-sale rules》</strong></span></label>
+        </div>
+        <div class="wg-sheet-foot">
+          <button type="button" class="wg-sheet-cancel" onclick="closeWingoBetSheet()">Cancel</button>
+          <button type="button" class="wg-sheet-confirm" id="wgSheetConfirmBtn" onclick="confirmWingoBet()">Total amount ₹1.00</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="wgEnergyModal" onclick="if(event.target===this) closeWingoEnergyModal()">
+      <div class="wg-energy-card">
+        <div class="wg-energy-head"><span>⚡ Energy Boost</span><span style="cursor:pointer;font-size:20px;" onclick="closeWingoEnergyModal()">×</span></div>
+        <div style="padding:12px;font-size:12px;color:#f3d5d9;">
+          <div style="display:flex;justify-content:space-between;background:#290e12;padding:10px 12px;border-radius:10px;margin-bottom:10px;"><span>Accumulated Betting Today<br><strong style="font-size:15px;color:#fff;">₹0.00</strong></span><span style="text-align:right;">Total Energy<br><strong style="font-size:15px;color:#ffd180;">⚡ 0</strong></span></div>
+          <div style="background:#290e12;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#fff;">Tier 1</strong> · Bet ₹500<div style="color:#ffd180;">Reward: ₹10 + 100 ⚡</div></div><button type="button" class="tier-btn" onclick="showCenterToast('Complete ₹500 bet to claim')">Claim</button></div>
+          <div style="background:#290e12;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#fff;">Tier 2</strong> · Bet ₹2,000<div style="color:#ffd180;">Reward: ₹38 + 300 ⚡</div></div><button type="button" class="tier-btn" onclick="showCenterToast('Complete ₹2,000 bet to claim')">Claim</button></div>
+          <div style="background:#290e12;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#fff;">Tier 3</strong> · Bet ₹10,000<div style="color:#ffd180;">Reward: ₹188 + 1000 ⚡</div></div><button type="button" class="tier-btn" onclick="showCenterToast('Complete ₹10,000 bet to claim')">Claim</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="wgRulesModal" class="pm-overlay-modal" onclick="if(event.target===this) closeWingoRulesModal()">
+      <div class="alert-card" style="text-align:left;max-width:350px;">
+        <h3 style="margin:0 0 10px;text-align:center;color:#ff9c8a;">WinGo How to Play</h3>
+        <div style="font-size:12px;color:#f3d5d9;line-height:1.5;max-height:260px;overflow-y:auto;">
+          <p style="margin:0 0 8px;">1. Select 1Min, 30sec, 3Min or 5Min issue to place bets before the last 5 seconds countdown.</p>
+          <p style="margin:0 0 8px;">2. <strong>Green</strong>, <strong>Red</strong> & <strong>Big / Small</strong> pay <strong>1.95X</strong> profit; <strong>Violet</strong> pays <strong>2.5X</strong> profit.</p>
+          <p style="margin:0;">3. Exact <strong>Number (0–9)</strong> match pays <strong>8X</strong> profit.</p>
+        </div>
+        <button type="button" class="alert-confirm-btn" style="margin-top:14px;" onclick="closeWingoRulesModal()">Close</button>
+      </div>
+    </div>
+
+    <!-- Win Popup (Same Card Design, Image Removed) -->
+    <div id="wgWinPopup" onclick="if(event.target===this) closeWingoWinPopup()">
+      <div class="wg-result-card">
+        <div class="wg-result-head-win">
+          <div style="font-size:17px;font-weight:900;">🎉 Congratulations</div>
+          <div style="font-size:11px;font-weight:700;opacity:0.9;margin-top:2px;">You Won This Round</div>
+        </div>
+        <div class="wg-result-body">
+          <div style="font-size:12.5px;font-weight:800;color:#f8e4e7;margin-bottom:8px;" id="wgWinResultSummary">Lottery results: Red 8 Big</div>
+          <div style="font-size:24px;font-weight:900;color:#ffe47a;margin-bottom:8px;" id="wgWinBonusAmt">+₹0.00</div>
+          <div style="font-size:11px;font-weight:700;color:#cbb0b4;margin-bottom:14px;" id="wgWinPeriodInfo">Period: WinGo 1Min · 20261130100010812</div>
+          <button type="button" class="modal-confirm-btn" style="width:100%;margin:0;" onclick="closeWingoWinPopup()">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loss Popup (Same Card Design, Image Removed) -->
+    <div id="wgLossPopup" onclick="if(event.target===this) closeWingoLossPopup()">
+      <div class="wg-result-card">
+        <div class="wg-result-head-loss">
+          <div style="font-size:17px;font-weight:900;">Sorry</div>
+          <div style="font-size:11px;font-weight:700;opacity:0.9;margin-top:2px;">Better Luck Next Round</div>
+        </div>
+        <div class="wg-result-body">
+          <div style="font-size:12.5px;font-weight:800;color:#f8e4e7;margin-bottom:6px;" id="wgLossResultSummary">Lottery results: Red 8 Big</div>
+          <div style="font-size:15px;font-weight:800;color:#ff6b78;margin-bottom:8px;" id="wgLossAmtText">Bet: ₹0.00</div>
+          <div style="font-size:11px;font-weight:700;color:#cbb0b4;margin-bottom:14px;" id="wgLossPeriodInfo">Period: WinGo 1Min · 20261130100010812</div>
+          <button type="button" class="modal-confirm-btn" style="width:100%;margin:0;" onclick="closeWingoLossPopup()">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="bankPickerModal" style="display:none;position:fixed;inset:0;z-index:9600;background:#230c10;flex-direction:column;max-width:430px;margin:0 auto;">
+      <div class="pm-topbar"><button type="button" class="back-btn" onclick="closeBankPickerModal()" aria-label="Back">&#8249;</button><h2>Choose a bank</h2></div>
+      <div style="padding:12px 14px;"><input type="text" id="bankSearchInput" class="pm-input" placeholder="🔍 Search bank" oninput="filterBankList()"></div>
+      <div id="bankListContainer" style="flex:1;overflow-y:auto;padding:0 14px 20px;"></div>
+    </div>
+
+    <div id="upiMismatchModal" class="pm-overlay-modal"><div class="alert-card"><div style="font-size:32px;margin-bottom:8px;">⚠️</div><p style="margin:0 0 14px;font-size:13.5px;line-height:1.45;">Confirm that UPI ID is inconsistent with UPI ID</p><button type="button" class="alert-confirm-btn" onclick="closeUpiMismatchModal()">Confirm</button></div></div>
+    <div id="withdrawSuccessModal" class="pm-overlay-modal"><div class="alert-card"><div style="font-size:34px;margin-bottom:8px;">✅</div><p style="margin:0 0 14px;font-size:14.5px;font-weight:800;color:#ff9c8a;">Withdraw request successfully</p><button type="button" class="alert-confirm-btn" onclick="closeWithdrawSuccessModal()">Confirm</button></div></div>
+    <div id="centerToastBox" class="toast-center-box"></div>
+
+    <nav class="bottom-nav" id="mainBottomNav">
+      <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><img src="https://i.ibb.co/NdpZQvMD/1795866476000.png" alt="Home" class="nav-icon-img"><span>Home</span></div>
+      <div class="nav-item" id="nav-activity" onclick="switchTab('activity')"><img src="https://i.ibb.co/DD4WWNd0/1795866512343.png" alt="Activity" class="nav-icon-img"><span>Activity</span></div>
+      <div class="promo-center-wrap" id="nav-promotion" onclick="switchTab('promotion')"><div class="promo-diamond"><div class="promo-diamond-gem"></div></div><span>Promotion</span></div>
+      <div class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><img src="https://i.ibb.co/23pMWVwJ/1795866547634.png" alt="Wallet" class="nav-icon-img"><span>Wallet</span></div>
+      <div class="nav-item" id="nav-account" onclick="switchTab('account')"><img src="https://i.ibb.co/CKGNjDVW/1795866608296.png" alt="Account" class="nav-icon-img"><span>Account</span></div>
+    </nav>
+  </div>
+
+  <script>
+    let previousTabBeforeWithdraw = "wallet";
+    let previousTabBeforeDeposit = "wallet";
+    let previousTabBeforeWingo = "home";
+    let selectedWdMethod = "UPI";
+    let selectedDpMethod = "UPI x QR";
+    let selectedDpChannel = "Phonepe_QR";
+    let selectedAruApp = "Paytm";
+    let aruTimerInterval = null;
+    let currentBalance = 0;
+    let savedUpiData = null;
+    let savedBankData = null;
+
+    let currentUserUid = 936900;
+    let currentMemberName = "MEMBERNNGKFPHN";
+    const UID_STORAGE_KEY = "raxi_user_uid_map_v1";
+    const UID_SEQ_KEY = "raxi_uid_next_seq_v1";
+
+    let wingoSoundEnabled = false;
+    let wingoAudioCtx = null;
+    let lastBeepSecond = null;
+    let wingoModeSec = 60;
+    let wingoModeLabel = "WinGo 1Min";
+    let wingoSecRemaining = 60;
+    let wingoPeriodCounter = "20261130100010812";
+    let wingoMainMultiplier = 1;
+    let wingoSheetBaseAmt = 1;
+    let wingoSheetQty = 1;
+    let wingoSheetMult = 1;
+    let wingoPickType = "color";
+    let wingoPickValue = "Green";
+    let wingoPageNum = 1;
+    const wingoTotalPages = 50;
+    let wingoActiveBets = [];
+    let wingoMyHistoryList = [];
+    let wingoRoundHistory = [];
+    let firebaseAdminNextResult = "AUTO";
+
+    const TELEGRAM_SUPPORT_URL = "https://t.me/Raxi_Customer_service";
+
+    const wingoBallImages = {
+      0: "https://i.ibb.co/fWR8qjP/1796013422614.png",
+      1: "https://i.ibb.co/JX88c4y/1796013458289.png",
+      2: "https://i.ibb.co/wNXHRTGm/1796013479672.png",
+      3: "https://i.ibb.co/7tGtLNCc/1796013498758.png",
+      4: "https://i.ibb.co/N6kKSk1p/1796013530496.png",
+      5: "https://i.ibb.co/1GZ7nWd4/1796013562254.png",
+      6: "https://i.ibb.co/CsXGh8qF/1796013594975.png",
+      7: "https://i.ibb.co/Y75rS6GQ/1796013610743.png",
+      8: "https://i.ibb.co/67WkMCQ6/1796013637903.png",
+      9: "https://i.ibb.co/YF4yCBwz/1796013655220.png"
+    };
+
+    const depositQrMap = {
+      100:  "https://i.ibb.co/2H0QQYd/upi-qr-100.png",
+      300:  "https://i.ibb.co/ccMtyPYw/upi-qr-300-1.png",
+      500:  "https://i.ibb.co/jZfxS0kQ/upi-qr-500.png",
+      800:  "https://i.ibb.co/wZRZn5r4/upi-qr-800.png",
+      1000: "https://i.ibb.co/1JvHcQmk/upi-qr-1000.png",
+      2000: "https://i.ibb.co/QFJXpS5f/upi-qr-2000.png",
+      3000: "https://i.ibb.co/KpcsVFzB/upi-qr-3000.png",
+      5000: "https://i.ibb.co/Ngc0bzRQ/upi-qr-5000.png"
+    };
+
+    const indianBanksList = [
+      "STATE BANK OF INDIA", "HDFC BANK", "ICICI BANK", "AXIS BANK",
+      "PUNJAB NATIONAL BANK", "BANK OF BARODA", "CANARA BANK", "UNION BANK OF INDIA",
+      "KOTAK MAHINDRA BANK", "INDUSIND BANK", "IDFC FIRST BANK", "YES BANK",
+      "INDIAN BANK", "CENTRAL BANK OF INDIA", "BANK OF INDIA", "BANK OF MAHARASHTRA",
+      "PAYTM PAYMENTS BANK", "AIRTEL PAYMENTS BANK", "JIO PAYMENTS BANK"
+    ];
+
+    function incrementPeriodBigInt(pStr) {
+      try { return (BigInt(String(pStr)) + 1n).toString(); }
+      catch (e) { return String((parseInt(pStr, 10) || 0) + 1); }
+    }
+
+    function decrementPeriodBigInt(pStr, steps) {
+      try { return (BigInt(String(pStr)) - BigInt(steps)).toString(); }
+      catch (e) { return String((parseInt(pStr, 10) || 0) - steps); }
+    }
+
+    function openTelegramSupport() { window.open(TELEGRAM_SUPPORT_URL, "_blank", "noopener,noreferrer"); }
+
+    function showCenterToast(msg) {
+      const box = document.getElementById("centerToastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 1800);
+    }
+
+    function assignUniqueUserUid(identifier) {
+      const cleanId = String(identifier || "").trim().toLowerCase();
+      let uidMap = {}, nextSeq = 936900;
+      try {
+        uidMap = JSON.parse(localStorage.getItem(UID_STORAGE_KEY) || "{}");
+        const savedSeq = parseInt(localStorage.getItem(UID_SEQ_KEY) || "936900", 10);
+        if (!isNaN(savedSeq) && savedSeq >= 936900) nextSeq = savedSeq;
+      } catch (e) {}
+
+      if (cleanId) {
+        if (uidMap[cleanId]) currentUserUid = uidMap[cleanId];
+        else {
+          currentUserUid = nextSeq;
+          uidMap[cleanId] = currentUserUid;
+          nextSeq = currentUserUid + 1;
+          try { localStorage.setItem(UID_STORAGE_KEY, JSON.stringify(uidMap)); localStorage.setItem(UID_SEQ_KEY, String(nextSeq)); } catch (e) {}
+        }
+        const suffix = cleanId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase();
+        currentMemberName = "MEMBER" + (suffix || String(currentUserUid));
+      } else {
+        currentUserUid = nextSeq;
+        nextSeq = currentUserUid + 1;
+        try { localStorage.setItem(UID_SEQ_KEY, String(nextSeq)); } catch (e) {}
+      }
+
+      const badge = document.getElementById("accUidBadgeText");
+      const nameEl = document.getElementById("accMemberName");
+      if (badge) badge.textContent = "UID | " + currentUserUid;
+      if (nameEl) nameEl.textContent = currentMemberName;
+      if (window.raxiFb && typeof window.raxiFb.bindUser === "function") {
+        window.raxiFb.bindUser(currentUserUid, currentMemberName, currentBalance);
+      }
+    }
+
+    function syncAllBalanceDisplays(pushToFb = true) {
+      const fmt = "₹" + currentBalance.toFixed(2);
+      ["accBalanceDisplay", "wdAvailBalanceText", "wdWithdrawableText", "dpBalanceText", "wgBalanceText"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = fmt;
+      });
+      const walletBal = document.querySelector("#tab-wallet .wallet-bal");
+      if (walletBal) walletBal.textContent = fmt;
+      if (pushToFb && window.raxiFb && typeof window.raxiFb.syncBalance === "function") {
+        window.raxiFb.syncBalance(currentUserUid, currentBalance);
+      }
+    }
+
+    function updateLastLoginClock() {
+      const el = document.getElementById("realTimeLastLogin");
+      if (!el) return;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      el.textContent =
+        now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " +
+        pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+
+    function playFiveSecBeep() {
+      if (!wingoSoundEnabled) return;
+      try {
+        if (!wingoAudioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) wingoAudioCtx = new Ctx();
+        }
+        if (wingoAudioCtx && wingoAudioCtx.state === "suspended") wingoAudioCtx.resume();
+        if (!wingoAudioCtx) return;
+        const osc = wingoAudioCtx.createOscillator();
+        const gain = wingoAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(wingoSecRemaining === 1 ? 1046 : 784, wingoAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, wingoAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, wingoAudioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(wingoAudioCtx.destination);
+        osc.start();
+        osc.stop(wingoAudioCtx.currentTime + 0.19);
+      } catch (e) {}
+    }
+
+    function getNumberOutcomeMeta(num) {
+      const size = num >= 5 ? "Big" : "Small";
+      if (num === 0) return { num, size, colors: ["red", "violet"], primaryColor: "Red" };
+      if (num === 5) return { num, size, colors: ["green", "violet"], primaryColor: "Green" };
+      if ([1, 3, 7, 9].includes(num)) return { num, size, colors: ["green"], primaryColor: "Green" };
+      return { num, size, colors: ["red"], primaryColor: "Red" };
+    }
+
+    function pickWinningNumberFromAdminOverride() {
+      const cmd = String(firebaseAdminNextResult || "AUTO").toUpperCase();
+      if (/^[0-9]$/.test(cmd)) return Number(cmd);
+      if (cmd === "GREEN") return [1, 3, 5, 7, 9][Math.floor(Math.random() * 5)];
+      if (cmd === "RED") return [0, 2, 4, 6, 8][Math.floor(Math.random() * 5)];
+      if (cmd === "VIOLET") return [0, 5][Math.floor(Math.random() * 2)];
+      if (cmd === "BIG") return [5, 6, 7, 8, 9][Math.floor(Math.random() * 5)];
+      if (cmd === "SMALL") return [0, 1, 2, 3, 4][Math.floor(Math.random() * 5)];
+      return Math.floor(Math.random() * 10);
+    }
+
+    function getNumTextColor(num) {
+      if (num === 0) return "#c06bff";
+      if (num === 5) return "#38d977";
+      if ([1, 3, 7, 9].includes(num)) return "#29c75f";
+      return "#ff4d4d";
+    }
+
+    function seedInitialWingoHistory() {
+      const presetNums = [6, 3, 1, 7, 1, 9, 4, 8, 2, 5];
+      wingoRoundHistory = presetNums.map((n, idx) => {
+        const meta = getNumberOutcomeMeta(n);
+        return { period: decrementPeriodBigInt(wingoPeriodCounter, idx + 1), num: n, size: meta.size, colors: meta.colors, primaryColor: meta.primaryColor };
+      });
+      renderWingoRecentBalls();
+      renderWingoHistoryPanels();
+      renderWingoChartPanel();
+    }
+
+    function renderWingoNumberGrid() {
+      const grid = document.getElementById("wgNumGrid");
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: 10 }, (_, n) => `
+        <button type="button" class="wg-num-item" onclick="openWingoBetSheet('number', ${n})" aria-label="Number ${n}">
+          <img src="${wingoBallImages[n]}" alt="${n}">
+        </button>
+      `).join("");
+    }
+
+    function renderWingoRecentBalls() {
+      const row = document.getElementById("wgRecentBallsRow");
+      if (!row) return;
+      row.innerHTML = wingoRoundHistory.slice(0, 5).map(item => `<img src="${wingoBallImages[item.num] || wingoBallImages[0]}" alt="${item.num}" class="wg-mini-ball-img">`).join("");
+    }
+
+    function renderWingoHistoryPanels() {
+      const body = document.getElementById("wgGameHistoryBody");
+      if (!body) return;
+      body.innerHTML = wingoRoundHistory.map(item => `
+        <div class="wg-hist-row">
+          <span style="color:#e6cfd2;font-weight:700;">${item.period}</span>
+          <span class="wg-res-num" style="color:${getNumTextColor(item.num)};">${item.num}</span>
+          <span style="color:#e6cfd2;font-weight:700;">${item.size}</span>
+          <span class="wg-color-dots">${item.colors.map(c => `<span class="wg-dot ${c}"></span>`).join("")}</span>
+        </div>
+      `).join("");
+      document.getElementById("wgPageIndicator").textContent = `${wingoPageNum}/${wingoTotalPages}`;
+      document.getElementById("wgChartPageIndicator").textContent = `${wingoPageNum}/${wingoTotalPages}`;
+    }
+
+    function renderWingoChartPanel() {
+      const statsEl = document.getElementById("wgChartStatsBody");
+      const rowsEl = document.getElementById("wgChartRowsBody");
+      if (!statsEl || !rowsEl) return;
+      const counts = Array(10).fill(0);
+      wingoRoundHistory.forEach(r => { counts[r.num] = (counts[r.num] || 0) + 1; });
+      statsEl.innerHTML = `
+        <div class="wg-chart-stat-row" style="color:#cbb0b4;"><span style="text-align:left;">Winning number</span>${counts.map(c => `<span>${c}</span>`).join("")}</div>
+        <div class="wg-chart-stat-row" style="color:#cbb0b4;"><span style="text-align:left;">Missing</span>${Array.from({ length: 10 }, (_, n) => `<span>${(n * 3 + 1) % 14 + 1}</span>`).join("")}</div>
+        <div class="wg-chart-stat-row" style="color:#cbb0b4;"><span style="text-align:left;">Avg missing</span>${Array.from({ length: 10 }, (_, n) => `<span>${(n * 2 + 5) % 12 + 3}</span>`).join("")}</div>
+        <div class="wg-chart-stat-row" style="color:#cbb0b4;border-bottom:none;"><span style="text-align:left;">Frequency</span>${counts.map(c => `<span>${c}</span>`).join("")}</div>
+      `;
+      rowsEl.innerHTML = wingoRoundHistory.map(item => `
+        <div class="wg-chart-row">
+          <span style="color:#e6cfd2;text-align:left;font-weight:700;">${item.period}</span>
+          ${Array.from({ length: 10 }, (_, d) => {
+            let hitClass = "";
+            if (d === item.num) {
+              hitClass = item.colors.includes("violet") ? (item.colors.includes("green") ? "hit-violet" : "hit-violet-red") : (item.colors.includes("green") ? "hit-green" : "hit-red");
+            }
+            return `<span><span class="wg-chart-circle ${hitClass}">${d}</span></span>`;
+          }).join("")}
+          <span><span class="wg-bs-badge ${item.size.toLowerCase()}">${item.size[0]}</span></span>
+        </div>
+      `).join("");
+    }
+
+    function renderWingoMyHistory() {
+      const box = document.getElementById("wgMyHistoryBody");
+      if (!box) return;
+      if (!wingoMyHistoryList.length) {
+        box.innerHTML = `<div style="padding:36px 14px;text-align:center;color:#cbb0b4;font-size:13px;">No data</div>`;
+        return;
+      }
+      box.innerHTML = wingoMyHistoryList.map(rec => {
+        const badgeColor = rec.status === "Win" ? "#29c75f" : (rec.status === "Loss" ? "#ff4d4d" : "#ffd180");
+        const amtText = rec.status === "Win" ? `+₹${rec.profitAmt.toFixed(2)}` : (rec.status === "Loss" ? `-₹${rec.betAmt.toFixed(2)}` : `₹${rec.betAmt.toFixed(2)}`);
+        return `
+          <div style="padding:11px 14px;border-bottom:1px solid #471920;display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+            <div>
+              <div style="font-weight:800;color:#fff;">Select ${rec.pickValue} <span style="color:#cbb0b4;font-weight:600;">(${rec.modeLabel})</span></div>
+              <div style="color:#cbb0b4;font-size:11px;margin-top:2px;">Period ${rec.period} · Bet ₹${rec.betAmt.toFixed(2)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;color:${badgeColor};">${rec.status}</div>
+              <div style="font-weight:800;color:#fff;margin-top:2px;">${amtText}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateWingoTimerUI() {
+      const safeSec = Math.max(0, wingoSecRemaining);
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      const mStr = String(mins).padStart(2, "0");
+      const sStr = String(secs).padStart(2, "0");
+      if (document.getElementById("wgMin1")) document.getElementById("wgMin1").textContent = mStr[0];
+      if (document.getElementById("wgMin2")) document.getElementById("wgMin2").textContent = mStr[1];
+      if (document.getElementById("wgSec1")) document.getElementById("wgSec1").textContent = sStr[0];
+      if (document.getElementById("wgSec2")) document.getElementById("wgSec2").textContent = sStr[1];
+      if (document.getElementById("wgPeriodCodeText")) document.getElementById("wgPeriodCodeText").textContent = String(wingoPeriodCounter);
+
+      const overlay = document.getElementById("wgBigCountdown");
+      if (overlay) {
+        if (safeSec > 0 && safeSec <= 5) {
+          overlay.classList.add("show");
+          document.getElementById("wgBigDigit1").textContent = sStr[0];
+          document.getElementById("wgBigDigit2").textContent = sStr[1];
+          if (lastBeepSecond !== safeSec) { lastBeepSecond = safeSec; playFiveSecBeep(); }
+        } else {
+          overlay.classList.remove("show");
+          lastBeepSecond = null;
+        }
+      }
+    }
+
+    function settleWingoRound(nextPeriodFromAdmin) {
+      const finishedPeriod = String(wingoPeriodCounter);
+      const winningNum = pickWinningNumberFromAdminOverride();
+      const meta = getNumberOutcomeMeta(winningNum);
+
+      wingoRoundHistory.unshift({ period: finishedPeriod, num: winningNum, size: meta.size, colors: meta.colors, primaryColor: meta.primaryColor });
+      if (wingoRoundHistory.length > 30) wingoRoundHistory.pop();
+      renderWingoRecentBalls();
+      renderWingoHistoryPanels();
+      renderWingoChartPanel();
+
+      let totalProfitThisRound = 0, totalReturnThisRound = 0, totalLossThisRound = 0;
+      let firstWinMode = wingoModeLabel, firstLossMode = wingoModeLabel;
+      const remainingBets = [];
+
+      wingoActiveBets.forEach(bet => {
+        if (bet.period !== finishedPeriod) { remainingBets.push(bet); return; }
+        let profitMult = 0;
+        if (bet.pickType === "number" && Number(bet.pickValue) === winningNum) profitMult = 8;
+        else if (bet.pickType === "size" && bet.pickValue.toLowerCase() === meta.size.toLowerCase()) profitMult = 1.95;
+        else if (bet.pickType === "color") {
+          const picked = bet.pickValue.toLowerCase();
+          if (picked === "green" && meta.colors.includes("green")) profitMult = 1.95;
+          else if (picked === "red" && meta.colors.includes("red")) profitMult = 1.95;
+          else if (picked === "violet" && meta.colors.includes("violet")) profitMult = 2.5;
+        }
+        const histRec = wingoMyHistoryList.find(h => h.id === bet.historyId);
+        if (profitMult > 0) {
+          const profitAmt = bet.betAmt * profitMult;
+          totalProfitThisRound += profitAmt;
+          totalReturnThisRound += bet.betAmt + profitAmt;
+          firstWinMode = bet.modeLabel || wingoModeLabel;
+          if (histRec) { histRec.status = "Win"; histRec.profitAmt = profitAmt; }
+        } else {
+          totalLossThisRound += bet.betAmt;
+          firstLossMode = bet.modeLabel || wingoModeLabel;
+          if (histRec) { histRec.status = "Loss"; }
+        }
+      });
+
+      wingoActiveBets = remainingBets;
+      if (totalReturnThisRound > 0) {
+        currentBalance += totalReturnThisRound;
+        syncAllBalanceDisplays();
+        document.getElementById("wgWinResultSummary").textContent = `Lottery results: ${meta.primaryColor} ${winningNum} ${meta.size}`;
+        document.getElementById("wgWinBonusAmt").textContent = `+₹${totalProfitThisRound.toFixed(2)}`;
+        document.getElementById("wgWinPeriodInfo").textContent = `Period: ${firstWinMode} · ${finishedPeriod}`;
+        document.getElementById("wgWinPopup").classList.add("show");
+      } else if (totalLossThisRound > 0) {
+        document.getElementById("wgLossResultSummary").textContent = `Lottery results: ${meta.primaryColor} ${winningNum} ${meta.size}`;
+        document.getElementById("wgLossAmtText").textContent = `Bet: ₹${totalLossThisRound.toFixed(2)}`;
+        document.getElementById("wgLossPeriodInfo").textContent = `Period: ${firstLossMode} · ${finishedPeriod}`;
+        document.getElementById("wgLossPopup").classList.add("show");
+      }
+
+      renderWingoMyHistory();
+      wingoPeriodCounter = nextPeriodFromAdmin ? String(nextPeriodFromAdmin) : incrementPeriodBigInt(wingoPeriodCounter);
+      wingoSecRemaining = wingoModeSec;
+      updateWingoTimerUI();
+      if (window.raxiFb && typeof window.raxiFb.resetNextResult === "function") {
+        window.raxiFb.resetNextResult(wingoModeSec, wingoPeriodCounter);
+      }
+    }
+
+    setInterval(() => {
+      if (wingoSecRemaining > 0) {
+        wingoSecRemaining -= 1;
+        updateWingoTimerUI();
+      } else {
+        settleWingoRound();
+      }
+    }, 1000);
+
+    function openWingoPage(fromTab) {
+      if (fromTab) previousTabBeforeWingo = fromTab;
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.getElementById("mainBottomNav").classList.add("hide-nav");
+        document.getElementById("wingoPage").classList.add("show");
+        syncAllBalanceDisplays(false);
+        updateWingoTimerUI();
+        if (window.raxiFb && typeof window.raxiFb.listenMode === "function") {
+          window.raxiFb.listenMode(wingoModeSec);
+        }
+        window.scrollTo(0, 0);
+        loader.classList.remove("show");
+      }, 280);
+    }
+
+    function closeWingoPage() {
+      closeWingoBetSheet();
+      document.getElementById("wingoPage").classList.remove("show");
+      switchTab(previousTabBeforeWingo || "home");
+    }
+
+    function toggleWingoSound() {
+      wingoSoundEnabled = !wingoSoundEnabled;
+      const img = document.getElementById("wgSoundIconImg");
+      if (img) img.style.opacity = wingoSoundEnabled ? "1" : "0.45";
+      showCenterToast(wingoSoundEnabled ? "Sound ON" : "Sound OFF");
+    }
+
+    function selectWingoMode(sec, label) {
+      wingoModeSec = sec; wingoModeLabel = label; wingoSecRemaining = sec;
+      document.querySelectorAll(".wg-mode-item").forEach(el => el.classList.remove("active"));
+      const activeEl = document.getElementById("wgMode_" + sec);
+      if (activeEl) activeEl.classList.add("active");
+      document.getElementById("wgCurrentModeTitle").textContent = label;
+      updateWingoTimerUI();
+      if (window.raxiFb && typeof window.raxiFb.listenMode === "function") {
+        window.raxiFb.listenMode(sec);
+      }
+    }
+
+    function setWingoMultiplier(mult, btnEl) {
+      wingoMainMultiplier = mult;
+      document.querySelectorAll(".wg-board-card .wg-mult-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function triggerWingoRandomPick() {
+      openWingoBetSheet("number", Math.floor(Math.random() * 10));
+    }
+
+    function openWingoBetSheet(type, value) {
+      if (wingoSecRemaining <= 5) {
+        showCenterToast("Betting closed in last 5 seconds");
+        return;
+      }
+      wingoPickType = type;
+      wingoPickValue = value;
+      wingoSheetBaseAmt = 1;
+      wingoSheetQty = 1;
+      wingoSheetMult = wingoMainMultiplier || 1;
+      document.getElementById("wgSheetModeTitle").textContent = wingoModeLabel;
+      document.getElementById("wgSheetPickText").textContent =
+        type === "number" ? `Select Number ${value}` : `Select ${value}`;
+      const head = document.getElementById("wgSheetHead");
+      head.className = "wg-sheet-head";
+      if (type === "color") {
+        if (String(value).toLowerCase() === "violet") head.classList.add("violet");
+        else if (String(value).toLowerCase() === "red") head.classList.add("red");
+      } else if (type === "size") {
+        head.classList.add(String(value).toLowerCase() === "big" ? "big" : "small");
+      } else {
+        const meta = getNumberOutcomeMeta(Number(value));
+        if (meta.colors.includes("violet")) head.classList.add("violet");
+        else if (meta.primaryColor === "Red") head.classList.add("red");
+      }
+      document.querySelectorAll(".wg-base-btn").forEach((b, idx) =>
+        b.classList.toggle("active", [1, 10, 100, 1000][idx] === wingoSheetBaseAmt)
+      );
+      document.querySelectorAll("#wgBetSheetBackdrop .wg-mult-btn").forEach(b =>
+        b.classList.toggle("active", b.textContent.trim() === "X" + wingoSheetMult)
+      );
+      document.getElementById("wgSheetQtyVal").textContent = String(wingoSheetQty);
+      refreshWingoSheetTotal();
+      document.getElementById("wgBetSheetBackdrop").classList.add("show");
+    }
+        function closeWingoBetSheet() {
+      document.getElementById("wgBetSheetBackdrop").classList.remove("show");
+    }
+
+    function setWingoBaseAmt(amt, btnEl) {
+      wingoSheetBaseAmt = amt;
+      document.querySelectorAll(".wg-base-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      refreshWingoSheetTotal();
+    }
+
+    function stepWingoQty(delta) {
+      wingoSheetQty = Math.max(1, wingoSheetQty + delta);
+      document.getElementById("wgSheetQtyVal").textContent = String(wingoSheetQty);
+      refreshWingoSheetTotal();
+    }
+
+    function setWingoSheetMult(mult, btnEl) {
+      wingoSheetMult = mult;
+      document.querySelectorAll("#wgBetSheetBackdrop .wg-mult-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      refreshWingoSheetTotal();
+    }
+
+    function refreshWingoSheetTotal() {
+      const total = wingoSheetBaseAmt * wingoSheetQty * wingoSheetMult;
+      document.getElementById("wgSheetConfirmBtn").textContent = `Total amount ₹${total.toFixed(2)}`;
+    }
+
+    function confirmWingoBet() {
+      if (!document.getElementById("wgAgreeRules").checked) {
+        showCenterToast("Please agree Pre-sale rules");
+        return;
+      }
+      const total = wingoSheetBaseAmt * wingoSheetQty * wingoSheetMult;
+      if (total > currentBalance) {
+        showCenterToast("Insufficient balance");
+        return;
+      }
+      currentBalance -= total;
+      syncAllBalanceDisplays();
+      const histId = "wgBet_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const periodStr = String(wingoPeriodCounter);
+      wingoActiveBets.push({
+        historyId: histId, period: periodStr, modeLabel: wingoModeLabel,
+        pickType: wingoPickType, pickValue: wingoPickValue, betAmt: total
+      });
+      wingoMyHistoryList.unshift({
+        id: histId, period: periodStr, modeLabel: wingoModeLabel,
+        pickValue: String(wingoPickValue), betAmt: total, profitAmt: 0, status: "Pending"
+      });
+      if (window.raxiFb && typeof window.raxiFb.recordBet === "function") {
+        window.raxiFb.recordBet(wingoModeSec, wingoPickType, wingoPickValue, total);
+      }
+      renderWingoMyHistory();
+      closeWingoBetSheet();
+      showCenterToast("Bet Successful");
+    }
+        function switchWingoSubTab(tab) {
+      ["history", "chart", "my"].forEach(k => {
+        document.getElementById("wgSubTab_" + k).classList.toggle("active", k === tab);
+        document.getElementById("wgPanel_" + k).style.display = k === tab ? "block" : "none";
+      });
+    }
+
+    function changeWingoPage(delta) {
+      wingoPageNum = Math.min(wingoTotalPages, Math.max(1, wingoPageNum + delta));
+      renderWingoHistoryPanels();
+    }
+
+    function openWingoEnergyModal() { document.getElementById("wgEnergyModal").classList.add("show"); }
+    function closeWingoEnergyModal() { document.getElementById("wgEnergyModal").classList.remove("show"); }
+    function openWingoRulesModal() { document.getElementById("wgRulesModal").classList.add("show"); }
+    function closeWingoRulesModal() { document.getElementById("wgRulesModal").classList.remove("show"); }
+    function closeWingoWinPopup() { document.getElementById("wgWinPopup").classList.remove("show"); }
+    function closeWingoLossPopup() { document.getElementById("wgLossPopup").classList.remove("show"); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      assignUniqueUserUid("");
+      updateLastLoginClock();
+      syncAllBalanceDisplays(false);
+      syncDepositMeta();
+      renderBankOptions(indianBanksList);
+      renderWingoNumberGrid();
+      seedInitialWingoHistory();
+      renderWingoMyHistory();
+      updateWingoTimerUI();
+      setInterval(updateLastLoginClock, 1000);
+      setTimeout(() => {
+        const splash = document.getElementById("splashScreen");
+        if (splash) splash.classList.add("hide");
+      }, 3000);
+    });
+
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function setLoginMode(mode) {
+      const isPhone = mode === "phone";
+      document.getElementById("loginPhoneGroup").style.display = isPhone ? "block" : "none";
+      document.getElementById("loginEmailGroup").style.display = isPhone ? "none" : "block";
+      document.getElementById("loginPhone").required = isPhone;
+      document.getElementById("loginEmail").required = !isPhone;
+      document.getElementById("tabPhone").classList.toggle("active", isPhone);
+      document.getElementById("tabEmail").classList.toggle("active", !isPhone);
+    }
+
+    function togglePassword() {
+      const p = document.getElementById("loginPass");
+      p.type = p.type === "password" ? "text" : "password";
+    }
+        function enterDashboardFlow(userIdentifier) {
+      assignUniqueUserUid(userIdentifier);
+      updateLastLoginClock();
+      document.getElementById("authShell").classList.add("hidden-auth");
+      document.getElementById("dashShell").classList.add("active-dash");
+      window.scrollTo(0, 0);
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        loader.classList.remove("show");
+        document.getElementById("modal1").classList.add("show");
+      }, 950);
+    }
+
+    function logoutToAuth() {
+      closeAllModals(); closeUpiMismatchModal(); closeWithdrawSuccessModal(); closeWingoBetSheet();
+      closeWingoEnergyModal(); closeWingoRulesModal(); closeWingoWinPopup(); closeWingoLossPopup();
+      stopAruTimer();
+      ["wingoPage", "arUpiPayPage", "depositPage", "paymentMethodPage", "withdrawPage"].forEach(id =>
+        document.getElementById(id).classList.remove("show")
+      );
+      document.getElementById("dpBottomBar").classList.remove("show");
+      document.getElementById("bankAccountPage").style.display = "none";
+      document.getElementById("mainBottomNav").classList.remove("hide-nav");
+      document.getElementById("dashShell").classList.remove("active-dash");
+      document.getElementById("authShell").classList.remove("hidden-auth");
+      switchScreen("loginScreen");
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("regPass").value !== document.getElementById("regConfirmPass").value) {
+        showCenterToast("Password aur Confirm Password match nahi kar rahe!");
+        return;
+      }
+      enterDashboardFlow("+91" + document.getElementById("regPhone").value.trim());
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const isEmailMode = document.getElementById("loginEmailGroup").style.display !== "none";
+      enterDashboardFlow(
+        isEmailMode
+          ? document.getElementById("loginEmail").value.trim()
+          : "+91" + document.getElementById("loginPhone").value.trim()
+      );
+    });
+
+    function nextModal(step) {
+      document.getElementById("modal" + step).classList.remove("show");
+      const next = document.getElementById("modal" + (step + 1));
+      if (next) setTimeout(() => next.classList.add("show"), 180);
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("show"));
+    }
+        let currentSlide = 0;
+    const slides = document.querySelectorAll(".hero-slide");
+    const dots = document.querySelectorAll(".slider-dot");
+    setInterval(() => {
+      slides[currentSlide].classList.remove("active");
+      dots[currentSlide].classList.remove("active");
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add("active");
+      dots[currentSlide].classList.add("active");
+    }, 3200);
+
+    function switchTab(tabName) {
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        stopAruTimer();
+        ["wingoPage", "arUpiPayPage", "depositPage", "paymentMethodPage", "withdrawPage"].forEach(id =>
+          document.getElementById(id).classList.remove("show")
+        );
+        document.getElementById("dpBottomBar").classList.remove("show");
+        document.getElementById("bankAccountPage").style.display = "none";
+        document.getElementById("mainBottomNav").classList.remove("hide-nav");
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.getElementById("tab-" + tabName).classList.add("active");
+        document.querySelectorAll(".nav-item, .promo-center-wrap").forEach(n => n.classList.remove("active"));
+        document.getElementById("nav-" + tabName).classList.add("active");
+        window.scrollTo(0, 0);
+        loader.classList.remove("show");
+      }, 420);
+    }
+
+    function openDepositPage(fromTab) {
+      if (fromTab) previousTabBeforeDeposit = fromTab;
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        stopAruTimer();
+        ["wingoPage", "arUpiPayPage", "withdrawPage", "paymentMethodPage"].forEach(id =>
+          document.getElementById(id).classList.remove("show")
+        );
+        document.getElementById("bankAccountPage").style.display = "none";
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.getElementById("mainBottomNav").classList.add("hide-nav");
+        document.getElementById("depositPage").classList.add("show");
+        document.getElementById("dpBottomBar").classList.add("show");
+        syncAllBalanceDisplays(false);
+        syncDepositMeta();
+        window.scrollTo(0, 0);
+        loader.classList.remove("show");
+      }, 280);
+    }
+        function closeDepositPage() {
+      stopAruTimer();
+      document.getElementById("arUpiPayPage").classList.remove("show");
+      document.getElementById("dpBottomBar").classList.remove("show");
+      if (previousTabBeforeDeposit === "wingo") {
+        document.getElementById("depositPage").classList.remove("show");
+        openWingoPage("home");
+      } else {
+        switchTab(previousTabBeforeDeposit || "wallet");
+      }
+    }
+
+    function selectDepositMethod(methodName, channelName) {
+      selectedDpMethod = methodName;
+      selectedDpChannel = channelName;
+      document.querySelectorAll(".dp-method-card").forEach(card => card.classList.remove("active"));
+      const activeCard = document.getElementById("dpMethod_" + methodName);
+      if (activeCard) activeCard.classList.add("active");
+      document.getElementById("dpChannelTitle").textContent = channelName;
+      document.getElementById("dpChannelBonus").textContent = methodName === "UPI x QR" ? "Bonus: 3%" : "Bonus: 0%";
+      syncDepositMeta();
+    }
+
+    function selectDepositPreset(amt, btnEl) {
+      document.querySelectorAll(".dp-amt-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("dpAmountInput").value = amt;
+      syncDepositMeta();
+    }
+
+    function clearDepositAmount() {
+      document.getElementById("dpAmountInput").value = "";
+      document.querySelectorAll(".dp-amt-btn").forEach(b => b.classList.remove("active"));
+      syncDepositMeta();
+    }
+
+    function syncDepositMeta() {
+      document.getElementById("dpBottomMethod").textContent = selectedDpMethod;
+      document.getElementById("dpBottomChannel").textContent = selectedDpChannel;
+    }
+
+    function getQrUrlForAmount(amt) {
+      if (depositQrMap[amt]) return depositQrMap[amt];
+      if (amt < 300) return depositQrMap[100];
+      if (amt < 500) return depositQrMap[300];
+      if (amt < 800) return depositQrMap[500];
+      if (amt < 1000) return depositQrMap[800];
+      if (amt < 2000) return depositQrMap[1000];
+      if (amt < 3000) return depositQrMap[2000];
+      if (amt < 5000) return depositQrMap[3000];
+      return depositQrMap[5000];
+    }
+        function startAruTimer() {
+      stopAruTimer();
+      let secLeft = 15 * 60 - 1;
+      const renderTime = () => {
+        const el = document.getElementById("aruCountdownText");
+        if (el) {
+          el.textContent =
+            String(Math.floor(secLeft / 60)).padStart(2, "0") + ":" +
+            String(secLeft % 60).padStart(2, "0");
+        }
+      };
+      renderTime();
+      aruTimerInterval = setInterval(() => {
+        if (secLeft > 0) { secLeft--; renderTime(); }
+        else { stopAruTimer(); }
+      }, 1000);
+    }
+
+    function stopAruTimer() {
+      if (aruTimerInterval) { clearInterval(aruTimerInterval); aruTimerInterval = null; }
+    }
+
+    function submitDepositOrder() {
+      const amt = parseFloat(document.getElementById("dpAmountInput").value) || 0;
+      if (amt < 100 || amt > 50000) {
+        showCenterToast("Deposit amount range ₹100.00 - ₹50,000.00");
+        return;
+      }
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        document.getElementById("depositPage").classList.remove("show");
+        document.getElementById("dpBottomBar").classList.remove("show");
+        document.getElementById("aruPayAmtText").textContent = "₹" + amt.toFixed(2);
+        document.getElementById("aruQrImage").src = getQrUrlForAmount(Math.round(amt));
+        document.getElementById("aruUtrInput").value = "";
+        syncAruSubmitState();
+        document.getElementById("arUpiPayPage").classList.add("show");
+        startAruTimer();
+        window.scrollTo(0, 0);
+        loader.classList.remove("show");
+      }, 550);
+    }
+
+    function closeArUpiPayPage() {
+      stopAruTimer();
+      document.getElementById("arUpiPayPage").classList.remove("show");
+      document.getElementById("depositPage").classList.add("show");
+      document.getElementById("dpBottomBar").classList.add("show");
+      window.scrollTo(0, 0);
+    }
+
+    function selectAruPayApp(appName) {
+      selectedAruApp = appName;
+      document.getElementById("aruPaytmCard").classList.toggle("active", appName === "Paytm");
+      document.getElementById("aruPhonePeCard").classList.toggle("active", appName === "PhonePe");
+      showCenterToast("Selected: " + appName);
+    }
+        function copyCurrentDepositAmt() {
+      copyTextValue(document.getElementById("aruPayAmtText").textContent.replace("₹", "").trim());
+    }
+
+    async function pasteAruUtr() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clip = (await navigator.clipboard.readText()).replace(/\D/g, "").slice(0, 12);
+          if (clip) {
+            document.getElementById("aruUtrInput").value = clip;
+            syncAruSubmitState();
+            showCenterToast("UTR pasted");
+            return;
+          }
+        }
+      } catch (e) {}
+      showCenterToast("Please type 12-digit UTR");
+    }
+
+    function syncAruSubmitState() {
+      const utr = document.getElementById("aruUtrInput").value.replace(/\D/g, "");
+      document.getElementById("aruUtrInput").value = utr;
+      const btn = document.getElementById("aruSubmitUtrBtn");
+      if (utr.length === 12) { btn.textContent = "Submit UTR"; btn.classList.add("ready"); }
+      else { btn.textContent = "Submit to UTR not entered"; btn.classList.remove("ready"); }
+    }
+
+    function submitAruUtr() {
+      const utr = document.getElementById("aruUtrInput").value.trim();
+      if (utr.length !== 12) { showCenterToast("Please enter 12 digits UTR"); return; }
+      const amt = parseFloat(document.getElementById("aruPayAmtText").textContent.replace("₹", "")) || 0;
+      if (window.raxiFb && typeof window.raxiFb.pushDeposit === "function") {
+        window.raxiFb.pushDeposit(currentUserUid, amt, utr, selectedAruApp);
+      }
+      showCenterToast("UTR submitted (" + selectedAruApp + ")");
+      setTimeout(() => switchTab("account"), 650);
+    }
+
+    function refreshMethodCardState() {
+      const addBox = document.getElementById("wdAddUpiBox");
+      const savedCard = document.getElementById("wdSavedUpiCard");
+      const addLabel = document.getElementById("wdAddLabel");
+      if (selectedWdMethod === "BANK CARD") {
+        addLabel.textContent = "Add a bank account number";
+        if (savedBankData) {
+          addBox.style.display = "none";
+          savedCard.classList.add("show");
+          document.getElementById("savedMethodTitle").textContent = savedBankData.bank;
+          document.getElementById("savedUpiAddrText").textContent =
+            savedBankData.accountNumber + " (" + savedBankData.recipient + ")";
+        } else { savedCard.classList.remove("show"); addBox.style.display = "block"; }
+      } else if (selectedWdMethod === "USDT") {
+        addLabel.textContent = "Add USDT Address";
+        savedCard.classList.remove("show");
+        addBox.style.display = "block";
+      } else {
+        addLabel.textContent = "Add UPI";
+        if (savedUpiData) {
+          addBox.style.display = "none";
+          savedCard.classList.add("show");
+          document.getElementById("savedMethodTitle").textContent = "UPI  " + savedUpiData.holder;
+          document.getElementById("savedUpiAddrText").textContent = savedUpiData.upiId;
+        } else { savedCard.classList.remove("show"); addBox.style.display = "block"; }
+      }
+    }
+        function openWithdrawPage(fromTab) {
+      if (fromTab) previousTabBeforeWithdraw = fromTab;
+      const loader = document.getElementById("rLoader");
+      loader.classList.add("show");
+      setTimeout(() => {
+        stopAruTimer();
+        ["wingoPage", "arUpiPayPage", "depositPage", "paymentMethodPage"].forEach(id =>
+          document.getElementById(id).classList.remove("show")
+        );
+        document.getElementById("bankAccountPage").style.display = "none";
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.getElementById("mainBottomNav").classList.add("hide-nav");
+        document.getElementById("withdrawPage").classList.add("show");
+        refreshMethodCardState();
+        syncAllBalanceDisplays(false);
+        window.scrollTo(0, 0);
+        loader.classList.remove("show");
+      }, 300);
+    }
+
+    function closeWithdrawPage() {
+      if (previousTabBeforeWithdraw === "wingo") {
+        document.getElementById("withdrawPage").classList.remove("show");
+        openWingoPage("home");
+      } else {
+        switchTab(previousTabBeforeWithdraw || "wallet");
+      }
+    }
+
+    function selectWdMethod(method) {
+      selectedWdMethod = method;
+      document.getElementById("wdMethodBank").classList.toggle("active", method === "BANK CARD");
+      document.getElementById("wdMethodUpi").classList.toggle("active", method === "UPI");
+      document.getElementById("wdMethodUsdt").classList.toggle("active", method === "USDT");
+      refreshMethodCardState();
+    }
+
+    function selectPresetAmt(amount, btnEl) {
+      document.querySelectorAll(".wd-preset-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("wdAmountInput").value = amount;
+      updateWdReceived();
+    }
+
+    function updateWdReceived() {
+      const val = parseFloat(document.getElementById("wdAmountInput").value) || 0;
+      document.getElementById("wdReceivedAmt").textContent = "₹" + val.toFixed(2);
+      document.getElementById("wdSubmitBtn").classList.toggle("ready", val > 0);
+    }
+
+    function setWdAll() {
+      document.getElementById("wdAmountInput").value = currentBalance.toFixed(0);
+      updateWdReceived();
+    }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " +
+        pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+        function submitWithdraw() {
+      const val = parseFloat(document.getElementById("wdAmountInput").value) || 0;
+      if (val < 200) { showCenterToast("Withdrawal amount range ₹200.00 - ₹200,000.00"); return; }
+      if (val > currentBalance) { showCenterToast("Insufficient balance (Current: ₹" + currentBalance.toFixed(2) + ")"); return; }
+      currentBalance = Math.max(0, currentBalance - val);
+      syncAllBalanceDisplays();
+      const noDataEl = document.getElementById("wdNoDataBox");
+      if (noDataEl) noDataEl.remove();
+      const orderId = "WD" + Date.now() + Math.floor(100 + Math.random() * 900);
+      const utrCode = String(Math.floor(1000000000 + Math.random() * 9000000000));
+      const itemId = "wdItem_" + Date.now();
+      const destLabel = savedUpiData ? savedUpiData.upiId : (savedBankData ? savedBankData.accountNumber : selectedWdMethod);
+      if (window.raxiFb && typeof window.raxiFb.pushWithdraw === "function") {
+        window.raxiFb.pushWithdraw(currentUserUid, val, destLabel, currentBalance);
+      }
+      const cardHtml = `<div id="${itemId}" style="margin:0 14px 12px;background:#3a141a;border:1px solid #592129;border-radius:12px;padding:12px 14px;font-size:12.5px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="background:#f26b6b;color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:6px;">Withdraw</span><span style="color:#ff3b30;font-weight:800;font-size:13px;">Pending</span></div><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><span style="color:#cbb0b4;">Balance</span><span style="color:#ffb347;font-weight:800;">₹${val.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><span style="color:#cbb0b4;">Type</span><span style="color:#fff;font-weight:700;">${selectedWdMethod}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:7px;"><span style="color:#cbb0b4;">Time</span><span style="color:#e6cfd2;">${formatNowTimestamp()}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:7px;gap:8px;"><span style="color:#cbb0b4;flex-shrink:0;">Order number</span><span style="color:#e6cfd2;word-break:break-all;text-align:right;">${orderId} <span style="cursor:pointer;" onclick="copyTextValue('${orderId}')">❐</span></span></div><div style="display:flex;justify-content:space-between;"><span style="color:#cbb0b4;">UTR</span><span style="color:#e6cfd2;">${utrCode} <span style="cursor:pointer;" onclick="copyTextValue('${utrCode}')">❐</span></span></div></div>`;
+      document.getElementById("wdHistoryListContainer").insertAdjacentHTML("afterbegin", cardHtml);
+      document.getElementById("wdAmountInput").value = "";
+      updateWdReceived();
+      document.getElementById("withdrawSuccessModal").classList.add("show");
+    }
+
+    function closeWithdrawSuccessModal() { document.getElementById("withdrawSuccessModal").classList.remove("show"); }
+    function openPaymentMethodPage() {
+      if (selectedWdMethod === "BANK CARD") { openBankAccountPage(); return; }
+      document.getElementById("withdrawPage").classList.remove("show");
+      document.getElementById("paymentMethodPage").classList.add("show");
+      window.scrollTo(0, 0);
+    }
+    function closePaymentMethodPage() {
+      document.getElementById("paymentMethodPage").classList.remove("show");
+      document.getElementById("withdrawPage").classList.add("show");
+      refreshMethodCardState();
+      window.scrollTo(0, 0);
+    }
+        function handleSaveUpiMethod() {
+      const fullName = document.getElementById("pmFullName").value.trim();
+      const phoneVal = document.getElementById("pmPhone").value.trim();
+      const upi1 = document.getElementById("pmUpiId").value.trim();
+      const upi2 = document.getElementById("pmConfirmUpiId").value.trim();
+      if (!fullName) { showCenterToast("Please enter your full name"); return; }
+      if (!phoneVal) { showCenterToast("Please enter your phone number"); return; }
+      if (!upi1 || !upi2) { showCenterToast("Please enter and confirm UPI ID"); return; }
+      if (upi1 !== upi2) { document.getElementById("upiMismatchModal").classList.add("show"); return; }
+      savedUpiData = { holder: fullName, phone: phoneVal, upiId: upi1 };
+      showCenterToast("Added successfully");
+      setTimeout(() => closePaymentMethodPage(), 650);
+    }
+
+    function closeUpiMismatchModal() { document.getElementById("upiMismatchModal").classList.remove("show"); }
+    function openBankAccountPage() { document.getElementById("withdrawPage").classList.remove("show"); document.getElementById("bankAccountPage").style.display = "block"; window.scrollTo(0, 0); }
+    function closeBankAccountPage() { document.getElementById("bankAccountPage").style.display = "none"; document.getElementById("withdrawPage").classList.add("show"); refreshMethodCardState(); window.scrollTo(0, 0); }
+    function openBankPickerModal() { document.getElementById("bankSearchInput").value = ""; renderBankOptions(indianBanksList); document.getElementById("bankPickerModal").style.display = "flex"; }
+    function closeBankPickerModal() { document.getElementById("bankPickerModal").style.display = "none"; }
+
+    function renderBankOptions(list) {
+      const container = document.getElementById("bankListContainer");
+      if (!container) return;
+      container.innerHTML = list.map(bankName =>
+        `<div onclick="chooseBankName('${bankName.replace(/'/g, "\\'")}')" style="padding:13px 10px;border-bottom:1px solid #3c171d;color:#e6cfd2;font-size:13px;cursor:pointer;">${bankName}</div>`
+      ).join("");
+    }
+
+    function filterBankList() {
+      renderBankOptions(indianBanksList.filter(b => b.includes(document.getElementById("bankSearchInput").value.trim().toUpperCase())));
+    }
+
+    function chooseBankName(name) { document.getElementById("selectedBankText").textContent = name; closeBankPickerModal(); }
+
+    function handleSaveBankAccount() {
+      const bank = document.getElementById("selectedBankText").textContent.trim();
+      const recipient = document.getElementById("bkRecipientName").value.trim();
+      const accNum = document.getElementById("bkAccountNumber").value.trim();
+      const phone = document.getElementById("bkPhoneNumber").value.trim();
+      const ifsc = document.getElementById("bkIfscCode").value.trim();
+      if (!bank || bank === "Please select a bank") { showCenterToast("Please select a bank"); return; }
+      if (!recipient) { showCenterToast("Please enter recipient's name"); return; }
+      if (!accNum) { showCenterToast("Please enter your bank account number"); return; }
+      if (!phone) { showCenterToast("Please enter your phone number"); return; }
+      if (!ifsc) { showCenterToast("Please enter IFSC code"); return; }
+      savedBankData = { bank, recipient, accountNumber: accNum, phone, ifsc };
+      showCenterToast("Added successfully");
+      setTimeout(() => closeBankAccountPage(), 650);
+    }
+
+    function copyTextValue(val) { if (navigator.clipboard) navigator.clipboard.writeText(val); showCenterToast("Copied: " + val); }
+    function copyInviteCode() { if (navigator.clipboard) navigator.clipboard.writeText("28939396904"); showCenterToast("Invitation code copied: 28939396904"); }
+    function copyUid() { if (navigator.clipboard) navigator.clipboard.writeText(String(currentUserUid)); showCenterToast("UID copied: " + currentUserUid); }
+  </script>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getDatabase, ref, set, update, push, onValue, get } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4GQ9bRcnxKwGUqY_py24Y54oJ5mLSgOo",
+      authDomain: "raxi-win-admin-panel.firebaseapp.com",
+      databaseURL: "https://raxi-win-admin-panel-default-rtdb.firebaseio.com",
+      projectId: "raxi-win-admin-panel",
+      storageBucket: "raxi-win-admin-panel.firebasestorage.app",
+      messagingSenderId: "309109189190",
+      appId: "1:309109189190:web:9d706d17197e25f9e4b847",
+      measurementId: "G-JZEWSS94JN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let modeUnsub = null;
+    let userUnsub = null;
+
+    function modeKeyFromSec(sec) {
+      if (sec === 30) return "30s";
+      if (sec === 60) return "1m";
+      if (sec === 180) return "3m";
+      return "5m";
+    }
+
+    window.raxiFb = {
+      listenMode(sec) {
+        if (modeUnsub) { modeUnsub(); modeUnsub = null; }
+        const mk = modeKeyFromSec(sec);
+        modeUnsub = onValue(ref(db, `gameControl/${mk}`), (snap) => {
+          const d = snap.val() || {};
+          firebaseAdminNextResult = d.nextResult || "AUTO";
+          if (d.period && sec === wingoModeSec) {
+            const incomingPeriod = String(d.period);
+            if (incomingPeriod !== String(wingoPeriodCounter)) {
+              wingoPeriodCounter = incomingPeriod;
+              wingoSecRemaining = wingoModeSec;
+            }
+          }
+          updateWingoTimerUI();
+        });
+      },
+      resetNextResult(sec, nextPeriod) {
+        const mk = modeKeyFromSec(sec);
+        update(ref(db, `gameControl/${mk}`), { nextResult: "AUTO", period: String(nextPeriod) }).catch(() => {});
+      },
+      bindUser(uid, name, bal) {
+        if (userUnsub) { userUnsub(); userUnsub = null; }
+        const uRef = ref(db, `users/${uid}`);
+        update(uRef, { name, balance: Number(bal || 0), updatedAt: Date.now() }).catch(() => {});
+        userUnsub = onValue(uRef, (snap) => {
+          const u = snap.val();
+          if (!u) return;
+          if (u.banned === true) { showCenterToast("Account suspended by admin"); logoutToAuth(); return; }
+          if (typeof u.balance === "number" && Math.abs(u.balance - currentBalance) > 0.001) {
+            currentBalance = Number(u.balance);
+            syncAllBalanceDisplays(false);
+          }
+        });
+      },
+      syncBalance(uid, bal) {
+        update(ref(db, `users/${uid}`), { balance: Number(bal || 0), updatedAt: Date.now() }).catch(() => {});
+      },
+      pushDeposit(uid, amount, utr, appName) {
+        set(push(ref(db, "deposits")), {
+          uid: String(uid), amount: Number(amount), utr: String(utr),
+          method: appName, status: "pending", createdAt: Date.now()
+        }).catch(() => {});
+      },
+      pushWithdraw(uid, amount, upiOrAcc, userBal) {
+        set(push(ref(db, "withdrawals")), {
+          uid: String(uid), amount: Number(amount), upi: String(upiOrAcc),
+          balance: Number(userBal || 0), status: "pending", createdAt: Date.now()
+        }).catch(() => {});
+      },
+      recordBet(sec, pickType, pickValue, amount) {
+        const mk = modeKeyFromSec(sec);
+        const label = String(pickValue || "").toUpperCase();
+        const bRef = ref(db, `liveBets/${mk}/${label}`);
+        get(bRef).then((snap) => {
+          const cur = snap.val() || { count: 0, amount: 0 };
+          update(bRef, {
+            count: Number(cur.count || 0) + 1,
+            amount: Number(cur.amount || 0) + Number(amount || 0)
+          }).catch(() => {});
+        }).catch(() => {});
+      }
+    };
+
+    window.raxiFb.listenMode(wingoModeSec);
+  </script>
+</body>
+</html>
